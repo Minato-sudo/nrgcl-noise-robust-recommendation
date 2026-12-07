@@ -1,0 +1,64 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{iftex}
+\ifXeTeX
+  % local build with tectonic/XeLaTeX: Times-compatible fonts
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \usepackage{unicode-math}
+  \setmathfont{texgyretermes-math.otf}
+\fi
+\usepackage{cite}
+\usepackage{amsmath}
+\ifXeTeX\else\usepackage{amssymb,amsfonts}\fi
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes,fit,calc,backgrounds}
+\usepackage{balance}
+\def\UrlBreaks{\do\/\do-\do.\do_}
+\newcommand{\Hyp}[1]{\textbf{H#1}}
+\renewcommand{\arraystretch}{1.08}
+\input{numbers}
+\makeatletter
+\newcommand{\tabinput}[1]{\@@input #1 }  % \input that works inside tabular
+\makeatother
+
+\begin{document}
+
+\title{Noise-Robust Graph Contrastive Learning for Recommendation: Replicating and Extending AsGCL under Injected Interaction Noise}
+
+\author{\IEEEauthorblockN{Muhammad Talha Arshad (i23-2548)\quad Zain Shahid (i23-2582)}
+\IEEEauthorblockA{Department of Artificial Intelligence and Data Science, School of Computing\\
+FAST National University of Computer and Emerging Sciences (FAST-NUCES), Islamabad, Pakistan\\
+MG3010 Methods in Business Research, Section DS-A, Assignment 3 (Track C: Empirical Study)}}
+
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/literature}
+\input{sections/theory}
+\input{sections/model}
+\input{sections/comparison}
+\input{sections/setup}
+\input{sections/results}
+\input{sections/robustness}
+\input{sections/casestudy}
+\input{sections/limitations}
+\input{sections/conclusion}
+\input{sections/credit}
+
+\balance
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\clearpage
+\input{sections/appendix}
+
+\end{document}

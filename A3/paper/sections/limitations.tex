@@ -1,0 +1,9 @@
+\section{Limitations and Threats to Validity}\label{sec:limits}
+
+\textit{Construct validity.} Our noise is uniform: fake interactions pair random users with random items. Real false clicks follow popularity, interface position and autoplay rules, and attacks target chosen items \cite{wang2026backfires}, so effect sizes under realistic noise may differ. Offline Recall and NDCG are also only proxies for business value \cite{jannach2019business}.
+
+\textit{Internal validity.} The base paper did not release code, so our AsGCL is a re-implementation from the published description. Three settings ($\epsilon$, $\tau$ and the gate width $h$) are not given in the paper and were set by us. All XSimGCL-type models showed a sharp drop in validation recall followed by a slow recovery (Fig.~\ref{fig:curves}). We handled this with the same fixed budget for both models, and the 240-epoch check in Section~\ref{sec:robust} tests whether the budget favours NRGCL. We gave both models the same tuning grid for $\lambda$; a wider search might change the gap between them.
+
+\textit{External validity.} We used two public datasets from two domains. Results on Gowalla came from fewer runs (noise 0 and 30\%, three seeds for the main models, two for the ablation and one for LightGCN) because each run took 25 to 35 minutes on our laptop GPU. The gains may not carry over to very large catalogues, to session-based recommenders or to settings with side information.
+
+\textit{Conclusion validity.} With thousands of test users, very small differences become statistically significant, which is why we report bootstrap intervals, effect sizes and seed variation next to $p$-values. Three seeds per setting give a rough, not a precise, picture of training variance.

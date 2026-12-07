@@ -1,0 +1,154 @@
+6 jobs
+ml1m tune_asgcl_lam0.01 done
+ml1m tune_asgcl_lam0.05 done
+ml1m tune_asgcl_lam0.2 done
+ml1m tune_nrgcl_lam0.01 done
+ml1m tune_nrgcl_lam0.05 done
+ml1m tune_nrgcl_lam0.2 done
+86 jobs
+ml1m asgcl_n0_s1 done
+ml1m nrgcl_n0_s1 done
+ml1m asgcl_n0_s2 done
+ml1m nrgcl_n0_s2 done
+ml1m asgcl_n0_s3 done
+ml1m nrgcl_n0_s3 done
+ml1m asgcl_n10_s1 done
+ml1m nrgcl_n10_s1 done
+ml1m asgcl_n10_s2 done
+ml1m nrgcl_n10_s2 done
+ml1m asgcl_n10_s3 done
+ml1m nrgcl_n10_s3 done
+ml1m asgcl_n30_s1 done
+ml1m nrgcl_n30_s1 done
+ml1m asgcl_n30_s2 done
+ml1m nrgcl_n30_s2 done
+ml1m asgcl_n30_s3 done
+ml1m nrgcl_n30_s3 done
+ml1m asgcl_n50_s1 done
+ml1m nrgcl_n50_s1 done
+ml1m asgcl_n50_s2 done
+ml1m nrgcl_n50_s2 done
+ml1m asgcl_n50_s3 done
+ml1m nrgcl_n50_s3 done
+ml1m lightgcn_n0_s1 done
+ml1m lightgcn_n0_s2 done
+ml1m lightgcn_n0_s3 done
+ml1m lightgcn_n30_s1 done
+ml1m lightgcn_n30_s2 done
+ml1m lightgcn_n30_s3 done
+ml1m simgcl_n0_s1 done
+ml1m simgcl_n0_s2 done
+ml1m simgcl_n0_s3 done
+ml1m sgl_n0_s1 done
+ml1m sgl_n0_s2 done
+ml1m sgl_n0_s3 done
+ml1m lightgcl_n0_s1 done
+ml1m lightgcl_n0_s2 done
+ml1m lightgcl_n0_s3 done
+gowalla asgcl_n0_s1 done
+gowalla nrgcl_n0_s1 done
+gowalla asgcl_n0_s2 done
+gowalla nrgcl_n0_s2 done
+gowalla asgcl_n0_s3 done
+gowalla nrgcl_n0_s3 done
+gowalla nrgcl_n30_s1 done
+gowalla asgcl_n30_s1 done
+gowalla nrgcl_n30_s2 done
+gowalla asgcl_n30_s2 done
+gowalla nrgcl_n30_s3 done
+gowalla asgcl_n30_s3 done
+ml1m nrgcl_nodeg_n0_s1 done
+gowalla lightgcn_n0_s1 done
+ml1m nrgcl_nodeg_n0_s2 done
+ml1m nrgcl_nodeg_n0_s3 done
+ml1m nrgcl_nodeg_n30_s1 done
+ml1m nrgcl_nodeg_n30_s2 done
+ml1m nrgcl_nodeg_n30_s3 done
+ml1m nrgcl_noprune_n0_s1 done
+ml1m nrgcl_noprune_n0_s2 done
+ml1m nrgcl_noprune_n0_s3 done
+ml1m nrgcl_noprune_n30_s1 done
+ml1m nrgcl_noprune_n30_s2 done
+ml1m nrgcl_noprune_n30_s3 done
+ml1m nrgcl_trunc_n0_s1 done
+ml1m nrgcl_trunc_n0_s2 done
+ml1m nrgcl_trunc_n0_s3 done
+ml1m nrgcl_trunc_n30_s1 done
+ml1m nrgcl_trunc_n30_s2 done
+ml1m nrgcl_af_n0_s1 done
+ml1m nrgcl_trunc_n30_s3 done
+ml1m nrgcl_af_n0_s2 done
+ml1m nrgcl_af_n0_s3 done
+ml1m nrgcl_af_n30_s1 done
+ml1m nrgcl_af_n30_s2 done
+ml1m nrgcl_p20_n0_s1 done
+ml1m nrgcl_af_n30_s3 done
+ml1m nrgcl_p20_n0_s2 done
+ml1m nrgcl_p20_n0_s3 done
+ml1m nrgcl_p20_n30_s1 done
+ml1m nrgcl_p20_n30_s2 done
+ml1m nrgcl_p20_n30_s3 done
+gowalla nrgcl_nodeg_n30_s1 done
+gowalla nrgcl_nodeg_n30_s2 done
+gowalla nrgcl_noprune_n30_s1 done
+gowalla nrgcl_noprune_n30_s2 done
+                             n     r20     n20    tail          t
+dataset variant       noise                                      
+gowalla asgcl         0.0    3  0.1750  0.1475  0.0531  1411.1998
+                      0.3    3  0.1594  0.1371  0.0345  2004.6006
+        lightgcn      0.0    1  0.1662  0.1421  0.0303  1322.8284
+        nrgcl         0.0    3  0.1763  0.1485  0.0522  1354.6652
+                      0.3    3  0.1630  0.1402  0.0352  1914.7903
+        nrgcl_nodeg   0.3    2  0.1635  0.1408  0.0349  1541.4285
+        nrgcl_noprune 0.3    2  0.1593  0.1370  0.0353  1271.8261
+ml1m    asgcl         0.0    3  0.2999  0.2954  0.0550   358.0264
+                      0.1    3  0.2700  0.2716  0.0569   430.1745
+                      0.3    3  0.2175  0.2313  0.0551   578.8732
+                      0.5    3  0.1370  0.1596  0.0628   747.7554
+        asgcl_long    0.3    1  0.2351  0.2444  0.0551  1792.7460
+                      0.5    1  0.2107  0.2274  0.0484  2023.2701
+        lightgcl      0.0    3  0.2601  0.2578  0.0431   961.1860
+        lightgcn      0.0    3  0.2826  0.2762  0.0669  1063.0538
+                      0.1    3  0.2467  0.2508  0.0444  1128.9383
+                      0.3    3  0.2358  0.2436  0.0246  1010.3644
+                      0.5    3  0.2315  0.2401  0.0173  1728.4244
+        nrgcl         0.0    3  0.2997  0.2930  0.0661   379.7878
+                      0.1    3  0.2675  0.2688  0.0673   461.6055
+                      0.3    3  0.2311  0.2434  0.0644   624.9019
+                      0.5    3  0.2060  0.2249  0.0577   779.4285
+        nrgcl_long    0.3    1  0.2294  0.2418  0.0618  2405.8930
+                      0.5    1  0.2075  0.2251  0.0567  2328.1306
+        nrgcl_nodeg   0.0    3  0.3004  0.2932  0.0679   667.5723
+                      0.3    3  0.2303  0.2427  0.0629   823.7014
+        nrgcl_noprune 0.0    3  0.3003  0.2957  0.0553   444.2545
+                      0.3    3  0.2134  0.2276  0.0559   558.9819
+        nrgcl_p20     0.0    3  0.2978  0.2898  0.0722   355.0471
+                      0.3    3  0.2259  0.2393  0.0703   614.0007
+        nrgcl_trunc   0.0    3  0.2967  0.2880  0.0736   360.7422
+                      0.3    3  0.2331  0.2439  0.0631   558.5344
+        sgl           0.0    3  0.2425  0.2392  0.0286   988.1046
+        simgcl        0.0    3  0.2276  0.2124  0.0817  1010.8345
+    dataset  noise          metric     base_model  n_users     base      ext     diff    ci_lo    ci_hi        p      rbc   p_holm
+0   gowalla    0.0       Recall@20          asgcl    29858  0.17502  0.17630  0.00129  0.00066  0.00191  0.00032  0.04464  0.00284
+1   gowalla    0.0         NDCG@20          asgcl    29858  0.14746  0.14850  0.00105  0.00064  0.00145  0.00494  0.02421  0.03457
+2   gowalla    0.0  Recall@20 cold          asgcl    11337  0.19165  0.19375  0.00210  0.00087  0.00337  0.00527  0.07128  0.03457
+3   gowalla    0.3       Recall@20          asgcl    29858  0.15936  0.16304  0.00368  0.00311  0.00428  0.00000  0.14726  0.00000
+4   gowalla    0.3         NDCG@20          asgcl    29858  0.13706  0.14019  0.00313  0.00276  0.00353  0.00000  0.13507  0.00000
+5   gowalla    0.3  Recall@20 cold          asgcl    11337  0.16659  0.17186  0.00527  0.00404  0.00651  0.00000  0.19485  0.00000
+6   gowalla    0.3       Recall@20    nrgcl_nodeg    29858  0.16346  0.16304 -0.00041 -0.00106  0.00022  0.77560 -0.00315  0.80544
+7   gowalla    0.3       Recall@20  nrgcl_noprune    29858  0.15932  0.16304  0.00373  0.00310  0.00437  0.00000  0.13292  0.00000
+8      ml1m    0.0       Recall@20          asgcl     6033  0.29987  0.29973 -0.00013 -0.00153  0.00123  0.40272 -0.01782  0.80544
+9      ml1m    0.0         NDCG@20          asgcl     6033  0.29539  0.29302 -0.00237 -0.00337 -0.00140  0.00000 -0.07711  0.00001
+10     ml1m    0.0  Recall@20 cold          asgcl     2028  0.37560  0.37864  0.00304 -0.00037  0.00634  0.05596  0.09506  0.22384
+11     ml1m    0.1       Recall@20          asgcl     6033  0.26999  0.26754 -0.00245 -0.00402 -0.00089  0.00347 -0.05785  0.02773
+12     ml1m    0.1         NDCG@20          asgcl     6033  0.27162  0.26876 -0.00286 -0.00399 -0.00175  0.00004 -0.06464  0.00036
+13     ml1m    0.1  Recall@20 cold          asgcl     2028  0.30757  0.30226 -0.00531 -0.00933 -0.00120  0.00669 -0.11373  0.03457
+14     ml1m    0.3       Recall@20          asgcl     6033  0.21753  0.23105  0.01352  0.01170  0.01527  0.00000  0.28860  0.00000
+15     ml1m    0.3         NDCG@20          asgcl     6033  0.23128  0.24343  0.01216  0.01079  0.01355  0.00000  0.26466  0.00000
+16     ml1m    0.3  Recall@20 cold          asgcl     2028  0.19003  0.21450  0.02448  0.02021  0.02890  0.00000  0.41679  0.00000
+17     ml1m    0.5       Recall@20          asgcl     6033  0.13695  0.20602  0.06907  0.06642  0.07180  0.00000  0.85271  0.00000
+18     ml1m    0.5         NDCG@20          asgcl     6033  0.15958  0.22489  0.06531  0.06313  0.06748  0.00000  0.84289  0.00000
+19     ml1m    0.5  Recall@20 cold          asgcl     2028  0.07735  0.15525  0.07790  0.07204  0.08402  0.00000  0.87247  0.00000
+20     ml1m    0.3       Recall@20    nrgcl_nodeg     6033  0.23033  0.23105  0.00072 -0.00060  0.00209  0.09011  0.03504  0.27032
+21     ml1m    0.3       Recall@20  nrgcl_noprune     6033  0.21344  0.23105  0.01761  0.01589  0.01934  0.00000  0.37915  0.00000
+tables and figures written

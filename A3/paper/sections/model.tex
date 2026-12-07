@@ -1,0 +1,94 @@
+\section{Conceptual Model and Research Design}\label{sec:model}
+
+\subsection{Conceptual Model}
+Fig.~\ref{fig:concept} shows the research model. The base model AsGCL is extended with two components that together form NRGCL. The components are expected to raise accuracy (\Hyp{1}), robustness to injected noise (\Hyp{2}), the quality for cold users and long-tail items (\Hyp{3}) and efficiency (\Hyp{5}). The noise ratio acts as a moderator: \Hyp{2} predicts that the gap between the two models widens as noise grows. \Hyp{4} is tested by removing one component at a time.
+
+\begin{figure*}[!t]
+\centering
+\input{diagrams/conceptual_model}
+\caption{Conceptual model. NRGCL extends the AsGCL base model with components C1 and C2; arrows show the hypothesised effects H1 to H5 and the moderating role of the noise ratio.}
+\label{fig:concept}
+\end{figure*}
+
+\subsection{Research Design}
+The study is a controlled experiment on secondary data with a replicate, extend and stress-test logic (Fig.~\ref{fig:design}). All models use the same splits and corrupted graphs, so two runs differ only in the model and the seed.
+
+\begin{figure}[!t]
+\centering
+\resizebox{\columnwidth}{!}{\input{diagrams/research_design}}
+\caption{Research design flowchart, from data acquisition to the robustness checks and the case study.}
+\label{fig:design}
+\end{figure}
+
+\subsection{Model Equations}
+Table~\ref{tab:notation} in the Appendix lists the notation. Let $\mathbf{R}\in\{0,1\}^{|\mathcal{U}|\times|\mathcal{I}|}$ be the training interaction matrix and $\mathbf{A}$ the adjacency matrix of the bipartite graph with $N=|\mathcal{U}|+|\mathcal{I}|$ nodes. LightGCN \cite{he2020lightgcn} propagates embeddings with the normalised adjacency, as in Eq.~\eqref{eq:prop},
+\begin{equation}
+\hat{\mathbf{A}} = \mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2},\qquad \mathbf{E}^{(l+1)}=\hat{\mathbf{A}}\mathbf{E}^{(l)}+\boldsymbol{\Delta}^{(l+1)},
+\label{eq:prop}
+\end{equation}
+where $\boldsymbol{\Delta}$ is zero at test time. During training AsGCL adds uniform noise to every layer as in XSimGCL \cite{yu2024xsimgcl}, following Eq.~\eqref{eq:noise}:
+\begin{equation}
+\boldsymbol{\Delta}^{(l)}_v=\epsilon\,\mathrm{sign}(\mathbf{e}^{(l)}_v)\odot \frac{\mathbf{u}_v}{\lVert \mathbf{u}_v\rVert_2},\qquad \mathbf{u}_v\sim\mathcal{U}(0,1)^D.
+\label{eq:noise}
+\end{equation}
+\textit{Base model gate.} AsGCL scales the ego embeddings $\mathbf{E}^{(0)}\in\mathbb{R}^{N\times D}$ with node weights computed from a pooled descriptor \cite{li2025asgcl}, as in Eq.~\eqref{eq:gate}:
+\begin{equation}
+\mathbf{a}=\tfrac{1}{D}\mathbf{E}^{(0)}\mathbf{1}_D,\quad \mathbf{s}=\sigma\big(\mathbf{W}_2\,\delta(\mathbf{W}_1\mathbf{a})\big),\quad \tilde{\mathbf{E}}^{(0)}=\mathrm{diag}(\mathbf{s})\,\mathbf{E}^{(0)},
+\label{eq:gate}
+\end{equation}
+with $\mathbf{W}_1\in\mathbb{R}^{h\times N}$ and $\mathbf{W}_2\in\mathbb{R}^{N\times h}$, so the gate has about $2Nh$ parameters. The ranking embedding is the layer mean $\mathbf{Z}=\frac{1}{L}\sum_{l=1}^{L}\mathbf{E}^{(l)}$ and the score is $\hat{y}_{ui}=\mathbf{z}_u^{\top}\mathbf{z}_i$. Training combines the BPR loss \cite{rendle2009bpr} of Eq.~\eqref{eq:bpr} over triples $(u,i,j)$ with a positive $i$ and a sampled negative $j$,
+\begin{equation}
+\ell_{uij}=-\ln\sigma(\hat{y}_{ui}-\hat{y}_{uj}),\qquad \mathcal{L}_{rec}=\frac{1}{|\mathcal{B}|}\sum_{(u,i,j)\in\mathcal{B}}\ell_{uij},
+\label{eq:bpr}
+\end{equation}
+and the InfoNCE loss \cite{oord2018cpc} of Eq.~\eqref{eq:cl}, which contrasts the final embedding with the layer-one embedding of the same node over the users (and, separately, the items) $\mathcal{V}_{\mathcal{B}}$ in the batch:
+\begin{equation}
+\mathcal{L}_{cl}=\sum_{v\in\mathcal{V}_{\mathcal{B}}}-\ln\frac{\exp(\cos(\mathbf{z}_v,\mathbf{e}^{(1)}_v)/\tau)}{\sum_{w\in\mathcal{V}_{\mathcal{B}}}\exp(\cos(\mathbf{z}_v,\mathbf{e}^{(1)}_w)/\tau)}.
+\label{eq:cl}
+\end{equation}
+The total objective, Eq.~\eqref{eq:total}, is
+\begin{equation}
+\mathcal{L}=\mathcal{L}_{rec}+\lambda\,\mathcal{L}_{cl}+\beta\lVert\mathbf{E}^{(0)}_{\mathcal{B}}\rVert_2^2 .
+\label{eq:total}
+\end{equation}
+
+\textit{Extension C1 (degree-aware gate).} NRGCL replaces Eq.~\eqref{eq:gate} with the gate of Eq.~\eqref{eq:c1}, which reads only the node's own embedding and its log-degree $d_v$:
+\begin{equation}
+s_v=\sigma\big(\mathbf{w}^{\top}\mathbf{e}^{(0)}_v+\alpha\,(\ln(1+d_v)-\bar{d})+b\big),
+\label{eq:c1}
+\end{equation}
+where $\bar{d}$ is the mean log-degree. It has $D+2$ parameters and starts close to the identity ($b=3$).
+
+\textit{Extension C2 (similarity-guided pruning).} At the start of epoch $t$ we compute $c_{ui}=\cos(\mathbf{z}_u,\mathbf{z}_i)$ for every training edge and keep only the edges above the $\kappa(t)$ quantile, with $\kappa(t)=\kappa_{max}\min(1,(t-1)/T_w)$, as in Eq.~\eqref{eq:c2}:
+\begin{equation}
+\mathcal{E}_t=\{(u,i)\in\mathcal{E}_{train}: c_{ui}>Q_{\kappa(t)}(c)\},\qquad \hat{\mathbf{A}}_t=\hat{\mathbf{A}}(\mathcal{E}_t).
+\label{eq:c2}
+\end{equation}
+The pruned graph is used for propagation only; all edges stay in the BPR training pairs. The checkpoint that is tested keeps the graph of its own epoch.
+
+\textit{Alternative specification (truncated BPR).} Following \cite{wang2021tce}, the drop rate $\rho(t)=\rho_{max}\min(1,t/T_w)$ removes the $\lceil\rho(t)|\mathcal{B}|\rceil$ triples with the largest $\ell_{uij}$ from each batch, giving Eq.~\eqref{eq:trunc}:
+\begin{equation}
+\mathcal{L}^{T}_{rec}=\frac{1}{|\mathcal{B}_t|}\sum_{(u,i,j)\in\mathcal{B}_t}\ell_{uij},\quad |\mathcal{B}_t|=\lceil(1-\rho(t))|\mathcal{B}|\rceil,
+\label{eq:trunc}
+\end{equation}
+where $\mathcal{B}_t$ holds the triples with the smallest losses. It was part of our first design and is reported in Section~\ref{sec:robust}.
+
+\textit{Evaluation measures.} For a user $u$ with held-out items $\mathcal{T}_u$ and top-$K$ list $\mathcal{R}_u^K$, Recall and NDCG are defined in Eqs.~\eqref{eq:recall} and \eqref{eq:ndcg},
+\begin{align}
+\mathrm{Recall@}K(u)&=\frac{|\mathcal{R}_u^K\cap\mathcal{T}_u|}{|\mathcal{T}_u|},\label{eq:recall}\\
+\mathrm{NDCG@}K(u)&=\frac{\sum_{k=1}^{K}\mathbb{1}[r_k\in\mathcal{T}_u]/\log_2(k+1)}{\sum_{k=1}^{\min(K,|\mathcal{T}_u|)}1/\log_2(k+1)},\label{eq:ndcg}
+\end{align}
+averaged over test users, and robustness is the relative drop of Eq.~\eqref{eq:rd}
+\begin{equation}
+\mathrm{RD}(r)=1-\frac{\mathrm{Recall@20}(r)}{\mathrm{Recall@20}(0)}.
+\label{eq:rd}
+\end{equation}
+
+\subsection{Sampling, Instrument and Data Collection}
+\textit{Sampling.} The main sample is MovieLens-1M \cite{harper2015movielens}, one million movie ratings from about 6{,}000 users, as in the base paper. The second sample is Gowalla \cite{cho2011gowalla}, a much sparser check-in set, in the train and test split used by the base paper and LightGCN \cite{he2020lightgcn}.
+
+\textit{Instrument.} The measuring instrument is the evaluation protocol: full ranking over all items with training (and, at test time, validation) items masked, the Recall and NDCG definitions of LightGCN \cite{he2020lightgcn}, and the long-tail split common in debiasing work \cite{zhou2023apda}. All measures and their sources are listed in Table~\ref{tab:constructs} (Appendix).
+
+\textit{Data collection procedure.} Both datasets were downloaded from their public sources (GroupLens and the LightGCN repository) on 20 November 2026. MovieLens-1M ratings of 3 or more were kept as positive interactions. This gave 836{,}478 interactions, one more than the 836{,}477 reported by the base paper \cite{li2025asgcl}, which suggests the same rule; 836{,}434 remained after removing users with fewer than 10 positives. Each user's interactions were split 80/10/10 into training, validation and test sets with a fixed seed. For Gowalla, 10\% of each user's training interactions were held out for validation. Noise was injected only into the training set by pairing random users with random items that the user never interacted with in any split; the noise seed depends only on $r$, so all models see the same corrupted graph.
+
+\textit{Ethics.} The study uses only public, anonymised secondary data released for research. No human participants were contacted, so informed consent was not required. User identifiers in the shared data are numeric codes and cannot be linked to people.

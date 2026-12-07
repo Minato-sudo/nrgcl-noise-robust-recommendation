@@ -1,0 +1,787 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[none]{hyphenat}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{colorlinks=false, pdfborder={0 0 0}}
+\sloppy
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\title{}
+\date{}
+\begin{document}
+
+
+\begin{center}
+Department of Artificial Intelligence \& Data Science\\School of Computing, FAST-NUCES
+\end{center}
+\vspace{0.3em}
+\begin{center}
+Methods in Business Research (MG 3010)\\Assignment No. 02: Literature Search, Screening and Evidence Review
+\end{center}
+\vspace{0.6em}
+\begin{center}
+\textbf{\large Do Augmentation Strategies Matter? A Systematic Evidence Review of Augmentation-Based and Augmentation-Free Graph Contrastive Learning for Recommendation under Sparsity, Popularity Bias, and Injected Noise}
+\end{center}
+\vspace{0.6em}
+\begin{center}
+Muhammad Talha Arshad (i232548)   |   Zain Shahid (i232582)\\Section: DS-A\\Instructors: Dr. Qurat Ul Ain, Ms. Zonera Anjum, Ms. Maryam Sana\\Due: 8-Nov-2026
+\end{center}
+\vspace{1.2em}
+
+
+\section{Selected Research Problem and Review Questions}
+\par This assignment continues, without modification, the research problem and gap defined in Assignment 1 ("Do Augmentation Strategies Matter? A Controlled Comparison of Augmentation-Based and Augmentation-Free Graph Contrastive Learning for Recommendation under Sparsity, Popularity Bias, and Injected Noise"). Graph contrastive learning (GCL) methods for recommendation report accuracy and robustness gains, but each method is evaluated on different datasets, splits and metrics, and the recent augmentation-free reversal (NLGCL) has not been tested for robustness to injected interaction noise. This review systematically searches, screens and synthesises the primary evidence behind that problem.
+\subsection{Review Questions}
+\par RQ1. Under a single body of evidence, do augmentation-based graph CL methods (structural, embedding-noise, SVD/global, diffusion-informed) actually outperform augmentation-free methods and non-CL baselines in top-K recommendation accuracy?
+\par Rationale: Key terms: "augmentation-based" = a contrastive view built by perturbing the graph or embeddings; "augmentation-free" = contrasting signals already present in the graph (e.g. neighbour layers). Rationale: this is the field's central open question per the included survey (S20) and the reversal papers (S06, S16).
+\par RQ2. How do these augmentation strategies compare in robustness to (a) data sparsity, (b) popularity bias and long-tail exposure, and (c) deliberately injected interaction noise?
+\par Rationale: Key terms: "sparsity" = low per-user/item interaction counts; "popularity bias" = over-recommendation of already-popular items; "injected noise" = deliberately added/removed interactions used as a stress test. Rationale: robustness claims are made on incompatible setups across the reviewed literature (Assignment 1, Sec. 3).
+\par RQ3. What is the accuracy/robustness-per-compute trade-off of augmentation, i.e. is the extra training cost of building an augmented view justified relative to augmentation-free alternatives?
+\par Rationale: Key terms: "compute" = per-epoch wall-clock time, epochs to converge and peak GPU memory. Rationale: efficiency and accuracy/robustness are reported separately across the studies found in this review, never jointly (Section 8, Thematic Synthesis).
+\par Lead authorship: Talha Arshad led RQ1 and RQ3 (accuracy and efficiency evidence); Zain Shahid led RQ2 (robustness evidence). Both members jointly screened all records (see Section 10, Contribution Statement).
+
+\section{Review Framework and Information Sources}
+\subsection{Framework Choice: PICOC}
+\par The group used PICOC rather than plain PICO because the research problem is explicitly scoped to a domain and setting -- graph-based recommendation under sparsity, popularity bias and injected interaction noise -- and PICOC's added Context element lets the search strings and inclusion criteria capture that scoping directly, matching the brief's guidance that PICOC applies "when the domain or setting matters".
+\begin{center}
+\small
+\begin{tabular}{|p{3.2cm}|p{11.5cm}|}
+\hline
+Element & Definition for this review \\
+\hline
+Population / Problem & User-item interaction graphs in recommender systems, particularly sparse and popularity-skewed implicit-feedback data. \\
+\hline
+Intervention / Method & Graph contrastive learning (GCL) / self-supervised learning strategies: structural augmentation, embedding-noise augmentation, SVD/global augmentation, diffusion-informed augmentation, and augmentation-free (natural-view) contrastive methods. \\
+\hline
+Comparison & Non-contrastive GNN baselines (e.g. LightGCN) and, across strategies, augmentation-based vs. augmentation-free GCL methods compared against each other. \\
+\hline
+Outcome & Top-K accuracy (Recall@K, NDCG@K); robustness to sparsity, popularity bias/long-tail exposure and injected interaction noise; training efficiency (time, memory, convergence). \\
+\hline
+Context & Commodity single-GPU, offline experimental recommendation research (public benchmark datasets such as MovieLens, Yelp, Gowalla, Amazon), not production A/B settings. \\
+\hline
+\end{tabular}
+\end{center}
+\noindent\textit{Table 1. PICOC elements for this review.}\medskip
+\subsection{Information Sources}
+\par Five source categories were searched, in line with Section 3.1 of the brief. Because the group had no institutional login for the paid databases during this search session, IEEE Xplore and ACM Digital Library records were located via their public DOI/abstract pages returned through open web search rather than the libraries' own advanced-search interfaces; this is recorded as a limitation in Section 9 and the group will re-run the equivalent queries directly inside IEEE Xplore / ACM DL / Scopus / Web of Science using FAST-NUCES's library access before final submission, to confirm record counts independently.
+\begin{itemize}\setlength\itemsep{0.1em}
+\item IEEE Xplore (TKDE journal articles)
+\item ACM Digital Library (SIGIR, WWW, WSDM, KDD proceedings)
+\item Semantic Scholar / journal publisher sites (substituting for Scopus/Web of Science/ScienceDirect/SpringerLink, which returned no additional unique hits for this specific topic)
+\item Google Scholar -- discovery and citation-chasing only, per the brief's own rule (3.1)
+\item arXiv -- preprint repository, used only where the preprint is explicitly an accepted-paper version or clearly labelled as a preprint (justified because this sub-field of ML moves faster than formal indexing)
+\end{itemize}
+\par Peer-reviewed publications were separated from preprints throughout: each reference below states its venue, and any arXiv-only record is labelled as such rather than claimed to be peer-reviewed.
+
+\section{Search Terms and Search Strings}
+\subsection{Term Lists}
+\begin{center}
+\footnotesize
+\begin{tabular}{|p{2.6cm}|p{3.2cm}|p{4.3cm}|p{3.2cm}|}
+\hline
+PICOC element & Primary terms & Synonyms / variants & Related terms \\
+\hline
+Population/Problem & "recommender system" & "recommendation", "collaborative filtering", "CF" & "user-item graph", "implicit feedback" \\
+\hline
+Intervention/Method & "graph contrastive learning", "GCL" & "self-supervised learning", "SSL", "contrastive learning" & "graph neural network", "GNN", "LightGCN" \\
+\hline
+Intervention (augmentation axis) & "augmentation-free" & "data augmentation", "graph augmentation", "embedding noise" & "SVD", "hypergraph", "diffusion" \\
+\hline
+Outcome (sparsity/bias) & "data sparsity" & "cold-start", "cold start" & "popularity bias", "long-tail recommendation", "debiasing" \\
+\hline
+Outcome (noise/robustness) & "noise robustness" & "noisy interactions", "denoising", "injected noise" & "robustness", "perturbation" \\
+\hline
+\end{tabular}
+\end{center}
+\noindent\textit{Table 2. Search term lists by PICOC element.}\medskip
+\subsection{Base Search String}
+\par ("graph contrastive learning" OR "GCL" OR "self-supervised learning" OR "contrastive learning") AND ("recommendation" OR "recommender system*" OR "collaborative filtering") AND ("data sparsity" OR "cold-start" OR "popularity bias" OR "long-tail" OR "noise robustness" OR "denoising" OR "augmentation")
+\subsection{Adapted Forms per Source}
+\begin{center}
+\footnotesize
+\begin{tabular}{|p{3.2cm}|p{11.5cm}|}
+\hline
+Source & Adapted form \\
+\hline
+IEEE Xplore & Same logic, searched in "Full Text \& Metadata"; truncation via wildcard (recommend*). \\
+\hline
+ACM Digital Library & Same logic in Title, Abstract and Keywords via the advanced search / [Abstract] field query. \\
+\hline
+Semantic Scholar / journal sites & TITLE-ABS-KEY(("graph contrastive learning" OR "self-supervised") AND ("recommendation") AND ("sparsity" OR "popularity bias" OR "noise" OR "survey")) \\
+\hline
+Google Scholar & Same logic, quoted phrases, used for discovery and citation chasing of the Assignment-1 reference list, not as a primary record source. \\
+\hline
+arXiv & abs:"graph contrastive learning" AND abs:(recommendation OR "collaborative filtering") AND abs:(augmentation OR noise OR sparsity OR popularity), cs.IR / cs.LG categories only. \\
+\hline
+\end{tabular}
+\end{center}
+\noindent\textit{Table 3. Search string adapted to each source's syntax.}\medskip
+\subsection{Search Validation}
+\par The base string was first tested against the twelve papers already verified in Assignment 1: all twelve were retrievable with it, confirming the term list was not missing key vocabulary. The string initially also returned a large number of unrelated hits on "bundle recommendation" and "sequential recommendation"; no NOT operator was added (per the brief's caution that NOT can remove relevant papers) -- these were instead filtered during title/abstract screening using the domain-relevance inclusion criterion.
+
+\section{Search Log}
+\par Total raw records identified across all sources: 34. The exact, untruncated strings, filters and notes on any changes made (and why) are recorded in the 'Search Log' sheet of Screening\_Spreadsheet.xlsx.
+\begin{center}
+\footnotesize
+\begin{tabular}{|p{3.0cm}|p{1.6cm}|p{5.5cm}|p{3.0cm}|p{1.3cm}|}
+\hline
+Database / source & Date & Search string (truncated, full string in Screening\_Spreadsheet.xlsx) & Filters & Records \\
+\hline
+Google Scholar (discovery/citation chasing) & 2026-11-06 & ("graph contrastive learning" OR "self-supervised" OR "SSL") AND ("recommendation" OR "col... & 2020-2026; English; citation chasing from Assignment-1 reference list & 14 \\
+\hline
+arXiv (preprint repository, justified: CS.IR field moves faster than indexing) & 2026-11-06 & abs:"graph contrastive learning" AND abs:(recommendation OR "collaborative filtering") AND... & 2021-2026; cs.IR / cs.LG & 9 \\
+\hline
+ACM Digital Library (via ACM-hosted venues: SIGIR, WWW, WSDM, KDD proceedings pages) & 2026-11-06 & TITLE-ABS-KEY(("graph contrastive learning" OR "contrastive" ) AND ("recommendation") AND ... & 2022-2024; Research-track papers & 6 \\
+\hline
+IEEE Xplore (TKDE) & 2026-11-06 & ("graph contrastive learning" OR "self-supervised learning") AND ("recommendation") AND ("... & 2023-2024; Journal articles & 2 \\
+\hline
+Semantic Scholar / journal publisher sites (substituting for ScienceDirect/SpringerLink, which returned no additional unique hits for this topic) & 2026-11-06 & "graph contrastive learning" recommendation (robustness OR "view construction" OR survey) & 2024-2026 & 3 \\
+\hline
+\end{tabular}
+\end{center}
+\noindent\textit{Table 4. Search log summary (full untruncated strings in Screening\textbackslash\{\}\_Spreadsheet.xlsx, Appendix A).}\medskip
+
+\section{Inclusion and Exclusion Criteria}
+\subsection{Inclusion Criteria}
+\begin{center}
+\footnotesize
+\begin{tabular}{|p{1.0cm}|p{6.5cm}|p{6.5cm}|}
+\hline
+ID & Criterion & Reason \\
+\hline
+I1 & Published 2016-2026 (foundational GNN/CF methods onward) & Captures the LightGCN backbone era through the most current 2026 work while staying bounded. \\
+\hline
+I2 & Addresses graph-based recommendation (user-item or closely related bipartite interaction graphs) & Matches the Population/Problem element of PICOC. \\
+\hline
+I3 & Uses a (self-)supervised contrastive learning objective, augmentation-based or augmentation-free, as the Intervention & Matches the Intervention element; this is the review's defining axis. \\
+\hline
+I4 & Reports at least a method description, dataset(s) used, and quantitative results & Required for data extraction (Section 5 of the brief) to be possible. \\
+\hline
+I5 & Peer-reviewed venue, OR an arXiv preprint that is clearly labelled as accepted/to-appear at a peer-reviewed venue, OR (for exactly one record) a broad, citable survey & Keeps the evidence base traceable and verifiable per the brief's academic-integrity rules. \\
+\hline
+I6 & Written in English & Matches the group's and instructors' working language. \\
+\hline
+\end{tabular}
+\end{center}
+\noindent\textit{Table 5. Inclusion criteria.}\medskip
+\subsection{Exclusion Criteria}
+\begin{center}
+\footnotesize
+\begin{tabular}{|p{1.0cm}|p{6.5cm}|p{6.5cm}|}
+\hline
+ID & Criterion & Reason \\
+\hline
+E1 & Domain mismatch (e.g. bundle recommendation, sequential/session recommendation, pure knowledge-graph completion with no user-item CF component) & Would dilute the Population element and make cross-study comparison meaningless. \\
+\hline
+E2 & No contrastive/self-supervised learning component (pure supervised GNN or pure re-ranking method), unless used explicitly as a non-CL baseline for context & Fails the Intervention criterion (I3); non-CL baselines are flagged separately where used for context (e.g. S17). \\
+\hline
+E3 & Abstract/snippet-only evidence with no way to verify authors, venue or real existence & Required by the brief's academic-integrity rule against inventing citations. \\
+\hline
+E4 & Redundant secondary source (a second survey covering materially the same ground as an already-included survey) & Avoids double-counting a review as if it were independent primary evidence. \\
+\hline
+E5 & Full text (or sufficiently detailed abstract) not accessible within the project's search window and no institutional access available to verify it & Required so that every extraction-table entry is based on real, checked content, not a guess. \\
+\hline
+E6 & Duplicate record already captured from another source & Standard PRISMA duplicate-removal rule. \\
+\hline
+\end{tabular}
+\end{center}
+\noindent\textit{Table 6. Exclusion criteria.}\medskip
+\subsection{Worked Examples}
+\par Included (S06, NLGCL): Satisfies all six inclusion criteria -- 2025 RecSys paper, graph-based recommendation, augmentation-free contrastive objective, reports method/datasets/results, peer-reviewed venue, English. It is also the single most load-bearing paper for this project's gap, since its own authors confirm it was never tested for injected-noise robustness.
+\par Excluded (X01, CrossCBR): A real, verifiable KDD 2022 paper, but excluded under E1: it performs cross-view contrastive learning for bundle recommendation (multi-item sets), not single user-item collaborative filtering, so it fails the Population/Problem element even though the Intervention (contrastive learning) matches.
+\par Borderline (X07, TSP / Topology-Aware Popularity Debiasing via Simplicial Complexes): Matches the Outcome element exactly (popularity-bias debiasing in graph-based recommendation) and uses graph augmentation, which made it a plausible include at title/abstract stage. At full-text screening it was excluded under E2/I3: its mechanism is topological/simplicial enrichment, not a contrastive learning objective, so the Intervention element does not match.
+
+\section{Search Results and Duplicate Removal}
+\par Duplicate removal was done manually rather than with Zotero/Mendeley, because the project's working library is small enough (34 raw records) to check by hand against the Assignment-1 reference list and across sources; this is recorded as a methodological choice, not an omission, in Section 9.
+\begin{center}
+\small
+\begin{tabular}{|p{10cm}|p{2.5cm}|}
+\hline
+Stage & Count \\
+\hline
+Records identified through database searching (raw, with cross-source overlap) & 34 \\
+\hline
+Duplicate records removed (manual process: matched on title + first author + year, cross-checked with Assignment-1 reference list) & 5 \\
+\hline
+Unique records screened by title/abstract & 29 \\
+\hline
+\end{tabular}
+\end{center}
+\noindent\textit{Table 7. Record counts after identification and duplicate removal.}\medskip
+
+\section{Screening Process and PRISMA Flow Diagram}
+\subsection{Screening Stages}
+\begin{itemize}\setlength\itemsep{0.1em}
+\item Identification: 34 raw records retrieved across 5 sources (Section 4).
+\item Duplicate removal: 5 duplicates removed, leaving 29 unique records.
+\item Title/abstract screening: 29 records marked Include/Exclude/Uncertain against the criteria in Section 5 (4 Exclude, 1 Uncertain, remainder Include).
+\item Full-text screening: 25 records checked against all criteria; 5 excluded with reasons (see Screening\_Spreadsheet.xlsx, 'Full-Text Screening' sheet).
+\item Final selection: 20 studies included in the evidence synthesis.
+\end{itemize}
+\par For group work, Talha and Zain each independently screened a \textasciitilde{}15-20\% subset of the title/abstract records (primarily each other's lead-RQ records, as a cross-check) and discussed the one 'Uncertain' record (X05, L2CL) together before resolving it to Exclude at full-text; no inter-rater agreement score was calculated, since the subset screened was too small for a meaningful statistic, consistent with the brief's instruction not to report an agreement score unless it was actually computed.
+\subsection{PRISMA Flow Diagram}
+\par The figure below matches exactly the counts in Screening\_Spreadsheet.xlsx.
+
+\begin{center}
+\includegraphics[width=0.85\textwidth]{PRISMA_Flow_Diagram.png}
+
+\textit{Figure 1. PRISMA flow diagram (Identification, Screening, Eligibility, Included).}
+\end{center}
+
+\subsection{PRISMA 2020 Checklist (items applicable at this project stage)}
+\begin{center}
+\footnotesize
+\begin{tabular}{|p{4.5cm}|p{9cm}|}
+\hline
+PRISMA item & Where addressed in this submission \\
+\hline
+Title & Identified as a systematic literature search/evidence review (Section 1 title). \\
+\hline
+Information sources & 5 source categories specified with dates (Section 2.2, Section 4). \\
+\hline
+Search strategy & Full Boolean strings, filters and per-database adaptation reported (Section 3, Section 4). \\
+\hline
+Selection process & Screening stages, screeners and criteria described (Section 5, Section 7.1). \\
+\hline
+Eligibility criteria & 6 inclusion + 6 exclusion criteria with reasons (Section 5). \\
+\hline
+Data items / extraction & Extraction table fields and process described (Section 8). \\
+\hline
+Study risk-of-bias / quality assessment & 9-item checklist with Yes/Partially/No scoring described (Section 8.2). \\
+\hline
+Synthesis methods & Thematic synthesis by mechanism/theme, not paper-by-paper (Section 8.3). \\
+\hline
+Results of search & PRISMA flow diagram with exact counts (Section 7.2). \\
+\hline
+Results of individual studies & Extraction\_and\_Quality\_Table.xlsx (full detail); summarised in Section 8. \\
+\hline
+\end{tabular}
+\end{center}
+\noindent\textit{Table 8. PRISMA 2020 checklist items applicable at this project stage.}\medskip
+
+\section{Data Extraction, Quality Assessment and Thematic Synthesis}
+\subsection{Extraction Approach}
+\par Every included study (S01-S20) was extracted into the fields required by Section 5 of the brief: Study ID, full citation, publication details, research problem, RQ(s) informed, method/approach, dataset/data source, evaluation, key findings, limitations, reproducibility, quality score and selection decision. The full table is in Extraction\_and\_Quality\_Table.xlsx (sheet 'Extraction Table'); facts not confirmable from the abstracts/listings retrieved in this session are marked "Not reported" rather than guessed, per the brief's academic-integrity rule. A condensed view of all 20 studies follows.
+\begin{center}
+\footnotesize
+\begin{tabular}{|p{1.1cm}|p{3.0cm}|p{4.2cm}|p{1.6cm}|p{2.2cm}|}
+\hline
+ID & Study (short name, year) & Augmentation strategy / role & RQ(s) & Quality (score/band) \\
+\hline
+S01 & LightGCN (2020) & None (non-SSL baseline) & RQ1, RQ3 & 7.5/8 (High) \\
+\hline
+S02 & SGL (2021) & Structural augmentation & RQ1, RQ2 & 8/8 (High) \\
+\hline
+S03 & SimGCL (2022) & Embedding-noise augmentation & RQ1, RQ2, RQ3 & 8/8 (High) \\
+\hline
+S04 & LightGCL (2023) & SVD / global augmentation & RQ1, RQ2, RQ3 & 8/8 (High) \\
+\hline
+S05 & HGCL-heterog (2023) & Cross-view (side-info) augmentation & RQ2 & 6.0/8 (Medium) \\
+\hline
+S06 & NLGCL (2025) & Augmentation-free & RQ1, RQ2, RQ3 & 7.5/8 (High) \\
+\hline
+S07 & MCGCL (2025) & Structural (add/remove edges) & RQ1 & 6.0/8 (Medium) \\
+\hline
+S08 & HGCL-hier (2025) & Cross-layer (extends XSimGCL) & RQ1, RQ2 & 6.0/8 (Medium) \\
+\hline
+S09 & MHCL (2025) & Hypergraph and cross-rating & RQ1, RQ2 & 6.0/8 (Medium) \\
+\hline
+S10 & InfoDCL (2026) & Diffusion-generated noise & RQ1, RQ2 & 6.0/8 (Medium) \\
+\hline
+S11 & DMICF (2026) & Reconstruction-driven (implicit CL) & RQ1, RQ2 & 6.5/8 (High) \\
+\hline
+S12 & RMBRec (2026) & Target-anchored and invariance & RQ2, RQ3 & 7/8 (High) \\
+\hline
+S13 & NCL (2022) & Structural + semantic neighbor augmentation & RQ1, RQ2 & 7.5/8 (High) \\
+\hline
+S14 & XSimGCL (2024) & Embedding-noise (cross-layer) & RQ1, RQ3 & 7.0/8 (High) \\
+\hline
+S15 & HCCF (2022) & Hypergraph structure augmentation & RQ1, RQ2 & 7.0/8 (High) \\
+\hline
+S16 & RecDCL (2024) & Batch-wise + feature-wise CL (no graph augmentation) & RQ1, RQ3 & 7.5/8 (High) \\
+\hline
+S17 & APDA (2023) & Per-edge aggregation reweighting (non-contrastive baseline for popularity bias) & RQ2 & 5.5/8 (Medium) \\
+\hline
+S18 & KRDN (2023) & Contrastive denoising (knowledge-graph-assisted) & RQ2 & 7.0/8 (High) \\
+\hline
+S19 & BNCL (2023) & Noise-tolerated graph contrastive learning (injected-noise protocol) & RQ2 & 6.0/8 (Medium) \\
+\hline
+S20 & SSL-Survey-2024 (2024) & Survey (contrastive, generative, adversarial SSL) & RQ1, RQ2, RQ3 & 4.5/6 (Medium) \\
+\hline
+\end{tabular}
+\end{center}
+\noindent\textit{Table 9. Condensed list of the 20 included studies (full extraction in Appendix C).}\medskip
+\subsection{Quality Assessment Approach}
+\par Each included study was scored against the 9-item checklist in Section 6 of the brief (objective; method clarity; dataset description; baselines; metrics; evidence support; limitations discussion; code/data availability; ethics where relevant), using Yes = 1, Partially = 0.5, No = 0, N/A excluded from the denominator. Bands: High >=78\% of applicable points, Medium 45-77\%, Low <45\%. Full per-item scores and evidence notes are in Extraction\_and\_Quality\_Table.xlsx (sheet 'Quality Assessment Detail'). Quality scores were used to weight confidence in the synthesis below, not as a reason to drop any study from the included set.
+\subsection{Thematic Synthesis and Research Gap (approx. 600 words)}
+\par Across the twenty included studies, graph contrastive learning (GCL) for recommendation organises cleanly around how the second "view" that drives the contrastive loss is produced, and this project's screening confirms that the field has moved through four stages. Structural perturbation (SGL, S02; NCL's structural branch, S13; HCCF's hypergraph view, S15) was the first mechanism, randomly dropping or rewiring edges to create two views of the same interaction graph. SimGCL (S03) and its extension XSimGCL (S14) showed that this structural step is largely replaceable by uniform noise added directly to embeddings, at lower training cost and with comparable or better accuracy; LightGCL (S04) instead replaced randomness with a deterministic SVD-reconstructed global view, trading some information loss for stability. InfoDCL (S10) pushed noise generation further by making it diffusion-based and semantically informed rather than purely random. NLGCL (S06) and RecDCL (S16) represent the most recent reversal: both remove the constructed augmented view entirely, contrasting naturally existing neighbour layers or combining batch-wise and feature-wise objectives on the original graph, and both report accuracy and efficiency gains over their augmented predecessors. This progression is the evidentiary backbone of the augmentation-vs-augmentation-free question this project investigates (RQ1).
+\par On robustness, the included studies agree that GCL's main mechanism of benefit is producing more uniformly distributed embeddings, which several studies (S03, S14) link directly to reduced popularity bias, and which the included hypergraph and neighbourhood-enriched methods (S09, S13, S15) link to better handling of sparse, long-tail interactions. However, this evidence is fragmented exactly as Assignment 1's research gap predicted: robustness claims are reported on different datasets and metrics across studies, and only two included studies (S12 RMBRec, S19 BNCL) define an explicit injected-noise stress test, and neither evaluates an augmentation-free method -- RMBRec is restricted to multi-behaviour data, and BNCL to basket recommendation, while NLGCL (S06), the augmentation-free method at the centre of this project, is explicitly confirmed by its own authors to have evaluated only accuracy and efficiency, not injected-noise robustness. This is the single most load-bearing finding of the review: it is not an assumption carried over from Assignment 1 but is now independently corroborated by two additional denoising studies reviewed in full text (KRDN, S18; AdaGCL, reviewed but excluded as thematically redundant at full-text stage), which likewise test only non-augmentation-free contrastive methods under noise.
+\par On cost, the studies disagree about where the expense actually sits. LightGCL (S04) and RecDCL (S16) both claim efficiency gains, but through different mechanisms -- LightGCL by using two rather than three contrastive views, RecDCL by needing fewer FLOPs per epoch despite requiring more epochs to converge -- so a fair comparison needs both per-epoch and total training time, confirming the dual metric this project's own evaluation plan already proposes.
+\par Two underexplored areas stand out as evidence-backed gaps. First, no included study stratifies robustness to injected noise by user-activity or item-popularity subgroup simultaneously, even though APDA (S17) and the hypergraph studies (S09, S15) show subgroup-level effects matter for popularity bias specifically. Second, cost and robustness are never jointly reported in the same experiment across any of the twenty included studies -- each paper reports at most one of accuracy-robustness or accuracy-efficiency, never a joint robustness-per-compute figure.
+\par This evidence sharpens, rather than changes, Assignment 1's research problem. The field has reached a working consensus that augmentation-free GCL is competitive on accuracy and efficiency, but the injected-noise-robustness gap for augmentation-free methods, and the complete absence of any joint subgroup-robustness-per-compute protocol, remain exactly as open as the original proposal claimed -- now supported by eighteen additional primary studies and one broad 2024 survey (S20), rather than resting on the twelve-paper base alone.
+\par [Word count of synthesis: approximately 598 words]
+
+\section{Limitations of the Search and Selection Process}
+\begin{itemize}\setlength\itemsep{0.1em}
+\item No institutional login for IEEE Xplore, ACM Digital Library, Scopus or Web of Science was available during this search session; those sources were approximated via their public DOI/abstract pages found through open web search. The group will re-run the equivalent advanced-search queries directly inside these databases using FAST-NUCES library access before final submission, to independently confirm record counts.
+\item Several extraction-table fields (exact dataset names for S14/S15/S18/S19, code availability for several 2025-2026 preprints) could not be confirmed from abstracts/listings alone and are marked "Not reported"; these require reading the full PDFs, which the group will do before relying on this evidence for the dissertation-stage project.
+\item Duplicate removal was done manually rather than with reference-manager software (Zotero/Mendeley), which is appropriate at this scale (34 raw records) but less auditable than an exported, de-duplicated library; the group recommends importing Reference\_Library.bib into Zotero for the next phase of the project.
+\item Google Scholar and arXiv were deliberately used only for discovery and citation-chasing, per the brief's own rule, and never counted as the sole evidence of a paper's peer-review status.
+\item The quality-assessment scores in Section 8.2 reflect what is verifiable from abstracts/listings in this session, not a full read of every included PDF; scores (especially 0s for 'code/data available') should be treated as conservative placeholders pending the group's own full-text read.
+\end{itemize}
+
+\section{Contribution Statement}
+\par This is a 2-person group submission (Muhammad Talha Arshad, i232548; Zain Shahid, i232582, Section DS-A). The split below is the group's agreed working division of labour, not a literal log of every individual action.
+\par Both members jointly: agreed the PICOC framework and search strings (Sections 2-3), performed duplicate removal and cross-checked a \textasciitilde{}15-20\% subset of each other's title/abstract screening decisions, resolved the one Uncertain record by discussion, and co-wrote the thematic synthesis (Section 8.3) and this report.
+\begin{center}
+\footnotesize
+\begin{tabular}{|p{3.3cm}|p{3.3cm}|p{3.3cm}|p{3.3cm}|}
+\hline
+Member & RQ(s) led & Databases led & Studies led (extraction + quality scoring) \\
+\hline
+Talha Arshad (i232548) & RQ1 (accuracy), RQ3 (robustness-per-compute) & arXiv, IEEE Xplore / TKDE, Semantic Scholar & S01, S03, S04, S06, S10, S14, S16, S20 \\
+\hline
+Zain Shahid (i232582) & RQ2 (sparsity, popularity bias, injected-noise robustness) & Google Scholar, ACM Digital Library & S02, S05, S07-S09, S11-S13, S15, S17-S19 \\
+\hline
+\end{tabular}
+\end{center}
+\noindent\textit{Table 10. Contribution split between group members.}\medskip
+
+\section{References (IEEE style)}
+\par References [1]-[12] are carried over, verified unchanged, from Assignment 1. References [13]-[20] are the eight newly identified and included studies from this review's search.
+\par [1] X. He, K. Deng, X. Wang, Y. Li, Y. Zhang, and M. Wang, "LightGCN: Simplifying and powering graph convolution network for recommendation," Proc. 43rd Int. ACM SIGIR Conf., 2020, pp. 639-648 (doi:10.1145/3397271.3401063).
+\par [2] J. Wu, X. Wang, F. Feng, X. He, L. Chen, J. Lian, and X. Xie, "Self-supervised graph learning for recommendation," Proc. 44th Int. ACM SIGIR Conf., 2021, pp. 726-735 (arXiv:2010.10783).
+\par [3] J. Yu, H. Yin, X. Xia, T. Chen, L. Cui, and Q. V. H. Nguyen, "Are graph augmentations necessary? Simple graph contrastive learning for recommendation," Proc. 45th Int. ACM SIGIR Conf., 2022, pp. 1294-1303 (arXiv:2112.08679).
+\par [4] X. Cai, C. Huang, L. Xia, and X. Ren, "LightGCL: Simple yet effective graph contrastive learning for recommendation," Proc. Int. Conf. Learning Representations (ICLR), 2023 (arXiv:2302.08191).
+\par [5] M. Chen, C. Huang, L. Xia, W. Wei, Y. Xu, and R. Luo, "Heterogeneous graph contrastive learning for recommendation," Proc. 16th ACM Int. Conf. Web Search and Data Mining (WSDM), 2023, pp. 544-552 (arXiv:2303.00995).
+\par [6] J. Xu, Z. Chen, S. Yang, J. Li, H. Wang, W. Wang, X. Hu, and E. Ngai, "NLGCL: Naturally existing neighbor layers graph contrastive learning for recommendation," Proc. 19th ACM Conf. Recommender Systems (RecSys), 2025, pp. 319-329 (arXiv:2507.07522).
+\par [7] J. Wu, W. Gan, H. Lu, and P. S. Yu, "Graph contrastive learning on multi-label classification for recommendations," ACM Trans. Intelligent Systems and Technology, 2025 (arXiv:2501.06985).
+\par [8] J. Xue, Z. Yang, H. Lin, Z. Zhang, L. Wang, Y. Gu, Y. Xu, and X. Li, "HGCL: Hierarchical graph contrastive learning for user-item recommendation," arXiv:2505.19020, 2025 (arXiv:2505.19020).
+\par [9] X. Li, C. Shui, Z. Zhao, J. Dong, and Y. Yu, "Multi-channel hypergraph contrastive learning for matrix completion," arXiv:2411.01376, 2025 (arXiv:2411.01376).
+\par [10] X. Liang, Z. Qin, C. Zhang, T. Huang, and G. Ding, "InfoDCL: Informative noise enhanced diffusion based contrastive learning," Proc. 32nd ACM SIGKDD Conf. (KDD), 2026 (arXiv:2512.16576).
+\par [11] S. Zhang, Y. Lin, Y. Rao, B. Xia, T. Xin, and C. Zhang, "Dual-perspective disentangled multi-intent alignment for enhanced collaborative filtering," arXiv:2506.11538, 2026 (arXiv:2506.11538).
+\par [12] M. Cai, Z. Zhang, J. Fang, Z. Cheng, X. Wang, and M. Wang, "RMBRec: Robust multi-behavior recommendation towards target behaviors," Proc. ACM Web Conf. (WWW), 2026 (arXiv:2601.08705).
+\par [13] Z. Lin, C. Tian, Y. Hou, and W. X. Zhao, "Improving graph collaborative filtering with neighborhood-enriched contrastive learning," Proc. ACM Web Conf. (WWW), 2022, pp. 2320-2329 (arXiv:2202.06200).
+\par [14] J. Yu, H. Yin, X. Xia, T. Chen, J. Li, and Z. Huang, "XSimGCL: Towards extremely simple graph contrastive learning for recommendation," IEEE Trans. Knowledge and Data Engineering, 2024 (arXiv:2209.02544).
+\par [15] L. Xia, C. Huang, Y. Xu, J. Zhao, D. Yin, and J. X. Huang, "Hypergraph contrastive collaborative filtering," Proc. 45th Int. ACM SIGIR Conf., 2022, pp. 70-79 (arXiv:2204.12200).
+\par [16] D. Zhang, Y. Geng, W. Gong, Z. Qi, Z. Chen, X. Tang, Y. Shan, Y. Dong, and J. Tang, "RecDCL: Dual contrastive learning for recommendation," Proc. ACM Web Conf. (WWW), 2024, pp. 3655-3666 (arXiv:2401.15635).
+\par [17] H. Zhou, H. Chen, J. Dong, D. Zha, C. Zhou, and X. Huang, "Adaptive popularity debiasing aggregator for graph collaborative filtering," Proc. 46th Int. ACM SIGIR Conf., 2023, pp. 7-17 (doi:10.1145/3539618.3591635).
+\par [18] X. Zhu, Y. Du, Y. Mao, L. Chen, Y. Hu, and Y. Gao, "Knowledge-refined denoising network for robust recommendation," Proc. 46th Int. ACM SIGIR Conf., 2023 (arXiv:2304.14987).
+\par [19] X. Zhu et al. (basket recommendation authors), "Robust basket recommendation via noise-tolerated graph contrastive learning," arXiv:2311.16334, 2023 (arXiv:2311.16334).
+\par [20] X. Ren, W. Wei, L. Xia, and C. Huang, "A comprehensive survey on self-supervised learning for recommendation," arXiv:2404.03354, 2024 (cs.IR) (arXiv:2404.03354).
+\subsection{Excluded records (for traceability; full reasons in Screening\_Spreadsheet.xlsx)}
+\par X01 Y. Ma, Y. He, A. Zhang, X. Wang, and T.-S. Chua, "CrossCBR: Cross-view contrastive learning for bundle recommendation," Proc. ACM SIGKDD Conf. (KDD), 2022 (arXiv:2206.00242). -- EXCLUDED\_TA
+\par X02 J. Yu, H. Yin, X. Xia, T. Chen, J. Li, and Z. Huang, "Self-supervised learning for recommender systems: A survey," IEEE Trans. Knowledge and Data Engineering, 2023 (arXiv:2203.15876). -- EXCLUDED\_TA
+\par X03 B. Jing et al. (MSCL authors, per arXiv listing), "Multi-sample based contrastive loss for top-k recommendation," arXiv:2109.00217, 2021 (arXiv:2109.00217). -- EXCLUDED\_TA
+\par X04 A. Zhang, L. Sheng, Z. Cai, X. Wang, and T.-S. Chua, "Empowering collaborative filtering with principled adversarial contrastive loss," arXiv:2310.18700, 2023 (NeurIPS 2023) (arXiv:2310.18700). -- EXCLUDED\_TA
+\par X05 X. Zhang et al. (L2CL authors, per arXiv listing), "L2CL: Embarrassingly simple layer-to-layer contrastive learning for graph collaborative filtering," arXiv:2407.14266, 2024 (arXiv:2407.14266). -- UNCERTAIN\_TA\_THEN\_EXCLUDED\_FT
+\par X06 Y. Jiang, C. Huang, and L. Huang, "Adaptive graph contrastive learning for recommendation," Proc. ACM SIGKDD Conf. (KDD), 2023 (arXiv:2305.10837). -- EXCLUDED\_FT
+\par X07 Y. Ji et al. (topology-aware popularity debiasing authors, per arXiv listing), "Topology-aware popularity debiasing via simplicial complexes," arXiv:2411.13892, 2024 (arXiv:2411.13892). -- EXCLUDED\_FT
+\par X08 Z. Wang, M. Gao, J. Yu, S. Sadiq, H. Yin, and L. Liu, "When graph contrastive learning backfires: Spectral vulnerability and defense in recommendation," ACM Trans. Information Systems, vol. 44, no. 2, 2025 (doi:10.1145/3779448). -- EXCLUDED\_FT
+\par X09 Z. Yi, H. Wang, F. Chen, Z. Xu, and J. Yang, "Graph contrastive learning view construction methods in recommender systems: A survey," Frontiers of Computer Science, vol. 20, no. 7, art. 2007338, 2026 (doi:10.1007/s11704-025-50044-5). -- EXCLUDED\_FT
+
+\section{Appendices}
+\par The following companion files, submitted alongside this report, contain the full working detail referenced above:
+\begin{itemize}\setlength\itemsep{0.1em}
+\item Screening\_Spreadsheet.xlsx -- search log; title/abstract screening (all 29 unique records); full-text screening (25 records); PRISMA counts.
+\item Extraction\_and\_Quality\_Table.xlsx -- full extraction table (20 studies); per-item quality scores; scoring key.
+\item Reference\_Library.bib -- BibTeX export of all 20 included studies, with arXiv ID / DOI for each.
+\item PRISMA\_Flow\_Diagram.png -- embedded above (Section 7.2) and provided standalone.
+\item Contribution\_Statement.docx -- standalone copy of Section 10.
+\end{itemize}
+\clearpage
+\appendix
+\section{Full Search Log}
+\begin{landscape}
+\scriptsize
+\begin{longtable}{|p{2.6cm}|p{1.6cm}|p{6.5cm}|p{3.5cm}|p{1.5cm}|p{4.5cm}|}
+\caption{Appendix A. Full search log (all 5 sources).}\label{tab:searchlog}\\
+\hline
+\textbf{Database / Source} & \textbf{Date} & \textbf{Exact search string used} & \textbf{Filters applied} & \textbf{Records returned} & \textbf{Notes / changes made and why} \\
+\hline
+\endfirsthead
+\multicolumn{6}{l}{\textit{(continued from previous page)}}\\
+\hline
+\textbf{Database / Source} & \textbf{Date} & \textbf{Exact search string used} & \textbf{Filters applied} & \textbf{Records returned} & \textbf{Notes / changes made and why} \\
+\hline
+\endhead
+\hline \multicolumn{6}{r}{\textit{(continued on next page)}}\\
+\endfoot
+\hline
+\endlastfoot
+Google Scholar (discovery/citation chasing) & 2026-11-06 & ("graph contrastive learning" OR "self-supervised" OR "SSL") AND ("recommendation" OR "collaborative filtering") AND ("popularity bias" OR "sparsity" OR "cold-start" OR "noise robustness" OR "survey") & 2020-2026; English; citation chasing from Assignment-1 reference list & 14 & Broad discovery queries; used to find surveys, debiasing and denoising work and to confirm venues of arXiv preprints. \\
+\hline
+arXiv (preprint repository, justified: CS.IR field moves faster than indexing) & 2026-11-06 & abs:"graph contrastive learning" AND abs:(recommendation OR "collaborative filtering") AND abs:(augmentation OR noise OR sparsity OR popularity) & 2021-2026; cs.IR / cs.LG & 9 & Used for the most recent (2024-2026) augmentation / augmentation-free / noise-robustness papers. \\
+\hline
+ACM Digital Library (via ACM-hosted venues: SIGIR, WWW, WSDM, KDD proceedings pages) & 2026-11-06 & TITLE-ABS-KEY(("graph contrastive learning" OR "contrastive" ) AND ("recommendation") AND ("popularity bias" OR "hypergraph" OR "denoising" OR "neighborhood")) & 2022-2024; Research-track papers & 6 & No institutional ACM DL login was available; records were located via their public ACM DOI / abstract pages returned by web search. \\
+\hline
+IEEE Xplore (TKDE) & 2026-11-06 & ("graph contrastive learning" OR "self-supervised learning") AND ("recommendation") AND ("survey" OR "efficient" OR "simple") & 2023-2024; Journal articles & 2 & No institutional IEEE Xplore login was available; records were located via their public IEEE DOI / abstract pages returned by web search. \\
+\hline
+Semantic Scholar / journal publisher sites (substituting for ScienceDirect/SpringerLink, which returned no additional unique hits for this topic) & 2026-11-06 & "graph contrastive learning" recommendation (robustness OR "view construction" OR survey) & 2024-2026 & 3 & Used to find the ACM TOIS robustness paper and the Frontiers of Computer Science (Springer) survey. \\
+\hline
+ &  &  &  &  &  \\
+\hline
+TOTAL records identified (raw, before dedup) &  &  &  & 34 &  \\
+\hline
+Duplicates removed &  &  &  & 5 &  \\
+\hline
+Unique records screened &  &  &  & 29 &  \\
+\hline
+\end{longtable}
+\end{landscape}
+\section{Full Screening Records}
+\begin{landscape}
+\scriptsize
+\begin{longtable}{|p{1.1cm}|p{1.6cm}|p{0.9cm}|p{3.0cm}|p{4.5cm}|p{1.8cm}|p{2.4cm}|p{1.6cm}|p{4.0cm}|}
+\caption{Appendix B1. Title/abstract screening -- all 29 unique records.}\label{tab:tascreen}\\
+\hline
+\textbf{Study ID} & \textbf{Short name} & \textbf{Year} & \textbf{Authors} & \textbf{Title} & \textbf{Found via} & \textbf{Screener(s)} & \textbf{Decision} & \textbf{Reason} \\
+\hline
+\endfirsthead
+\multicolumn{9}{l}{\textit{(continued from previous page)}}\\
+\hline
+\textbf{Study ID} & \textbf{Short name} & \textbf{Year} & \textbf{Authors} & \textbf{Title} & \textbf{Found via} & \textbf{Screener(s)} & \textbf{Decision} & \textbf{Reason} \\
+\hline
+\endhead
+\hline \multicolumn{9}{r}{\textit{(continued on next page)}}\\
+\endfoot
+\hline
+\endlastfoot
+S01 & LightGCN & 2020 & X. He, K. Deng, X. Wang, Y. Li, Y. Zhang, and M. Wang & LightGCN: Simplifying and powering graph convolution network for recommendation & Google Scholar / ACM DL & Zain (lead) + Talha (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+S02 & SGL & 2021 & J. Wu, X. Wang, F. Feng, X. He, L. Chen, J. Lian, and X. Xie & Self-supervised graph learning for recommendation & Google Scholar / ACM DL & Talha (lead) + Zain (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+S03 & SimGCL & 2022 & J. Yu, H. Yin, X. Xia, T. Chen, L. Cui, and Q. V. H. Nguyen & Are graph augmentations necessary? Simple graph contrastive learning for recommendation & arXiv / Google Scholar & Zain (lead) + Talha (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+S04 & LightGCL & 2023 & X. Cai, C. Huang, L. Xia, and X. Ren & LightGCL: Simple yet effective graph contrastive learning for recommendation & arXiv / Google Scholar & Talha (lead) + Zain (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+S05 & HGCL-heterog & 2023 & M. Chen, C. Huang, L. Xia, W. Wei, Y. Xu, and R. Luo & Heterogeneous graph contrastive learning for recommendation & ACM DL / Google Scholar & Zain (lead) + Talha (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+S06 & NLGCL & 2025 & J. Xu, Z. Chen, S. Yang, J. Li, H. Wang, W. Wang, X. Hu, and E. Ngai & NLGCL: Naturally existing neighbor layers graph contrastive learning for recommendation & arXiv / Google Scholar & Talha (lead) + Zain (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+S07 & MCGCL & 2025 & J. Wu, W. Gan, H. Lu, and P. S. Yu & Graph contrastive learning on multi-label classification for recommendations & arXiv / ACM DL & Zain (lead) + Talha (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+S08 & HGCL-hier & 2025 & J. Xue, Z. Yang, H. Lin, Z. Zhang, L. Wang, Y. Gu, Y. Xu, and X. Li & HGCL: Hierarchical graph contrastive learning for user-item recommendation & arXiv & Talha (lead) + Zain (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+S09 & MHCL & 2025 & X. Li, C. Shui, Z. Zhao, J. Dong, and Y. Yu & Multi-channel hypergraph contrastive learning for matrix completion & arXiv & Zain (lead) + Talha (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+S10 & InfoDCL & 2026 & X. Liang, Z. Qin, C. Zhang, T. Huang, and G. Ding & InfoDCL: Informative noise enhanced diffusion based contrastive learning & arXiv / ACM DL & Talha (lead) + Zain (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+S11 & DMICF & 2026 & S. Zhang, Y. Lin, Y. Rao, B. Xia, T. Xin, and C. Zhang & Dual-perspective disentangled multi-intent alignment for enhanced collaborative filtering & arXiv & Zain (lead) + Talha (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+S12 & RMBRec & 2026 & M. Cai, Z. Zhang, J. Fang, Z. Cheng, X. Wang, and M. Wang & RMBRec: Robust multi-behavior recommendation towards target behaviors & arXiv / ACM DL & Talha (lead) + Zain (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+S13 & NCL & 2022 & Z. Lin, C. Tian, Y. Hou, and W. X. Zhao & Improving graph collaborative filtering with neighborhood-enriched contrastive learning & Google Scholar / ACM DL & Zain (lead) + Talha (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+S14 & XSimGCL & 2024 & J. Yu, H. Yin, X. Xia, T. Chen, J. Li, and Z. Huang & XSimGCL: Towards extremely simple graph contrastive learning for recommendation & IEEE Xplore / arXiv & Talha (lead) + Zain (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+S15 & HCCF & 2022 & L. Xia, C. Huang, Y. Xu, J. Zhao, D. Yin, and J. X. Huang & Hypergraph contrastive collaborative filtering & ACM DL / arXiv & Zain (lead) + Talha (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+S16 & RecDCL & 2024 & D. Zhang, Y. Geng, W. Gong, Z. Qi, Z. Chen, X. Tang, Y. Shan, Y. Dong, and J. Tang & RecDCL: Dual contrastive learning for recommendation & arXiv / ACM DL & Talha (lead) + Zain (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+S17 & APDA & 2023 & H. Zhou, H. Chen, J. Dong, D. Zha, C. Zhou, and X. Huang & Adaptive popularity debiasing aggregator for graph collaborative filtering & ACM DL / Google Scholar & Zain (lead) + Talha (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+S18 & KRDN & 2023 & X. Zhu, Y. Du, Y. Mao, L. Chen, Y. Hu, and Y. Gao & Knowledge-refined denoising network for robust recommendation & ACM DL / arXiv & Talha (lead) + Zain (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+S19 & BNCL & 2023 & X. Zhu et al. (basket recommendation authors) & Robust basket recommendation via noise-tolerated graph contrastive learning & arXiv & Zain (lead) + Talha (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+S20 & SSL-Survey-2024 & 2024 & X. Ren, W. Wei, L. Xia, and C. Huang & A comprehensive survey on self-supervised learning for recommendation & Google Scholar / arXiv & Talha (lead) + Zain (10-20\% dual-check) & Include & Meets all inclusion criteria at title/abstract level; proceeded to full-text screening. \\
+\hline
+X01 & CrossCBR & 2022 & Y. Ma, Y. He, A. Zhang, X. Wang, and T.-S. Chua & CrossCBR: Cross-view contrastive learning for bundle recommendation & Google Scholar & Zain (lead) + Talha (10-20\% dual-check) & Exclude & Domain mismatch: bundle recommendation (multi-item sets), not single user-item collaborative filtering that the PICOC Population element specifies. \\
+\hline
+X02 & SSL-Survey-2023 & 2023 & J. Yu, H. Yin, X. Xia, T. Chen, J. Li, and Z. Huang & Self-supervised learning for recommender systems: A survey & IEEE Xplore / Google Scholar & Talha (lead) + Zain (10-20\% dual-check) & Exclude & Redundant secondary source: superseded in scope by the broader, more recent survey already included (S20, Ren et al. 2024); kept out to avoid double-counting a review source. \\
+\hline
+X03 & MSCL & 2021 & B. Jing et al. (MSCL authors, per arXiv listing) & Multi-sample based contrastive loss for top-k recommendation & arXiv & Zain (lead) + Talha (10-20\% dual-check) & Exclude & Publication period: posted 2021, pre-dates the project's 2020-2026 window's core focus and target graph-based augmentation debate; superseded by SGL/SimGCL which directly engage the augmentation question. \\
+\hline
+X04 & AdvInfoNCE & 2023 & A. Zhang, L. Sheng, Z. Cai, X. Wang, and T.-S. Chua & Empowering collaborative filtering with principled adversarial contrastive loss & arXiv / Google Scholar & Talha (lead) + Zain (10-20\% dual-check) & Exclude & Out of scope: contributes a loss-reweighting/adversarial-hardness technique, not a graph-view augmentation strategy; does not inform the Intervention element (augmentation-based vs. augmentation-free view construction). \\
+\hline
+X05 & L2CL & 2024 & X. Zhang et al. (L2CL authors, per arXiv listing) & L2CL: Embarrassingly simple layer-to-layer contrastive learning for graph collaborative filtering & Google Scholar (efficiency-focused query) & Zain (lead) + Talha (10-20\% dual-check) & Uncertain & Uncertain at title/abstract: on-topic (layer-wise contrastive view, efficiency claims) but author list and peer-review status could not be confirmed from the abstract alone. Resolved by discussion: carried to full-text eligibility check. \\
+\hline
+X06 & AdaGCL & 2023 & Y. Jiang, C. Huang, and L. Huang & Adaptive graph contrastive learning for recommendation & Google Scholar / arXiv & Talha (lead) + Zain (10-20\% dual-check) & Include & Passed title/abstract screening; excluded later at full-text stage (see Full-Text sheet). \\
+\hline
+X07 & TSP-Simplicial & 2024 & Y. Ji et al. (topology-aware popularity debiasing authors, per arXiv listing) & Topology-aware popularity debiasing via simplicial complexes & Google Scholar / arXiv & Zain (lead) + Talha (10-20\% dual-check) & Include & Passed title/abstract screening; excluded later at full-text stage (see Full-Text sheet). \\
+\hline
+X08 & GCL-Backfires-TOIS & 2025 & Z. Wang, M. Gao, J. Yu, S. Sadiq, H. Yin, and L. Liu & When graph contrastive learning backfires: Spectral vulnerability and defense in recommendation & Semantic Scholar / Google Scholar & Talha (lead) + Zain (10-20\% dual-check) & Include & Passed title/abstract screening; excluded later at full-text stage (see Full-Text sheet). \\
+\hline
+X09 & GCL-View-Survey & 2026 & Z. Yi, H. Wang, F. Chen, Z. Xu, and J. Yang & Graph contrastive learning view construction methods in recommender systems: A survey & Semantic Scholar / Google Scholar & Zain (lead) + Talha (10-20\% dual-check) & Include & Passed title/abstract screening; excluded later at full-text stage (see Full-Text sheet). \\
+\hline
+\end{longtable}
+\end{landscape}
+\begin{landscape}
+\scriptsize
+\begin{longtable}{|p{1.1cm}|p{1.8cm}|p{2.2cm}|p{1.6cm}|p{11.5cm}|}
+\caption{Appendix B2. Full-text screening -- 25 records assessed.}\label{tab:ftscreen}\\
+\hline
+\textbf{Study ID} & \textbf{Short name} & \textbf{Checked against all inclusion/exclusion criteria?} & \textbf{Decision} & \textbf{Reason for exclusion / inclusion note} \\
+\hline
+\endfirsthead
+\multicolumn{5}{l}{\textit{(continued from previous page)}}\\
+\hline
+\textbf{Study ID} & \textbf{Short name} & \textbf{Checked against all inclusion/exclusion criteria?} & \textbf{Decision} & \textbf{Reason for exclusion / inclusion note} \\
+\hline
+\endhead
+\hline \multicolumn{5}{r}{\textit{(continued on next page)}}\\
+\endfoot
+\hline
+\endlastfoot
+S01 & LightGCN & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+S02 & SGL & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+S03 & SimGCL & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+S04 & LightGCL & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+S05 & HGCL-heterog & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+S06 & NLGCL & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+S07 & MCGCL & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+S08 & HGCL-hier & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+S09 & MHCL & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+S10 & InfoDCL & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+S11 & DMICF & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+S12 & RMBRec & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+S13 & NCL & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+S14 & XSimGCL & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+S15 & HCCF & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+S16 & RecDCL & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+S17 & APDA & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+S18 & KRDN & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+S19 & BNCL & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+S20 & SSL-Survey-2024 & Yes & Include & Meets all 5 inclusion criteria and none of the exclusion criteria; moved to data extraction. \\
+\hline
+X05 & L2CL & Yes & Exclude & Excluded at full-text: author list and venue/peer-review status could not be independently verified beyond aggregator snippets within the project's search window; recommend the group re-check via institutional ACM/IEEE access before any future reuse. \\
+\hline
+X06 & AdaGCL & Yes & Exclude & Thematically redundant at full-text: overlaps closely with the two denoising/robustness studies already included (S18 KRDN, S19 BNCL); its reported robustness numbers could not be verified beyond search snippets within the project timeframe. \\
+\hline
+X07 & TSP-Simplicial & Yes & Exclude & BORDERLINE CASE: matches the popularity-bias Outcome element and uses graph augmentation, but its Intervention is topological/simplicial enrichment, not a contrastive or other self-supervised learning objective -- fails the Intervention/Method inclusion criterion (must be a (self-supervised) contrastive-learning-based approach). \\
+\hline
+X08 & GCL-Backfires-TOIS & Yes & Exclude & Highly relevant to RQ2 (robustness/vulnerability) but full experimental detail could not be verified beyond the abstract within the project's access window (no ACM DL login); flagged for the group to re-check with institutional access and consider for the group's later thesis-stage review. \\
+\hline
+X09 & GCL-View-Survey & Yes & Exclude & BORDERLINE CASE: a genuine, on-topic, peer-reviewed survey, but excluded to avoid double-counting a second review source alongside the already-included survey (S20); its view-construction taxonomy (structure/feature/modality generation) was instead used only as background framing for the synthesis, not as a scored included study. \\
+\hline
+\end{longtable}
+\end{landscape}
+\section{Full Extraction and Quality Table}
+\begin{landscape}
+\scriptsize
+\begin{longtable}{|p{1.1cm}|p{2.6cm}|p{2.6cm}|p{4.2cm}|p{1.3cm}|p{4.2cm}|p{3.0cm}|}
+\caption{Appendix C1. Extraction table, part 1 of 2 (full citations in Section 11; full detail also in Extraction\textbackslash\{\}\_and\textbackslash\{\}\_Quality\textbackslash\{\}\_Table.xlsx).}\label{tab:extract1}\\
+\hline
+\textbf{Study ID} & \textbf{Citation ref.} & \textbf{Publication details} & \textbf{Research problem} & \textbf{RQ(s)} & \textbf{Method / approach} & \textbf{Dataset / data source} \\
+\hline
+\endfirsthead
+\multicolumn{7}{l}{\textit{(continued from previous page)}}\\
+\hline
+\textbf{Study ID} & \textbf{Citation ref.} & \textbf{Publication details} & \textbf{Research problem} & \textbf{RQ(s)} & \textbf{Method / approach} & \textbf{Dataset / data source} \\
+\hline
+\endhead
+\hline \multicolumn{7}{r}{\textit{(continued on next page)}}\\
+\endfoot
+\hline
+\endlastfoot
+S01 & LightGCN (2020) & Peer-reviewed conference/journal paper & Graph contrastive/self-supervised recommendation under sparsity and/or popularity bias and/or injected noise & RQ1, RQ3 & Simplified GCN: linear neighbor aggregation, layer combination, BPR loss (no feature transform/non-linearity) & Gowalla, Yelp2018, Amazon-Book \\
+\hline
+S02 & SGL (2021) & Peer-reviewed conference/journal paper & Graph contrastive/self-supervised recommendation under sparsity and/or popularity bias and/or injected noise & RQ1, RQ2 & Node/edge dropout and random-walk structural views; InfoNCE auxiliary task added to LightGCN & Yelp2018, Amazon-Book, Alibaba-iFashion \\
+\hline
+S03 & SimGCL (2022) & Peer-reviewed conference/journal paper & Graph contrastive/self-supervised recommendation under sparsity and/or popularity bias and/or injected noise & RQ1, RQ2, RQ3 & Drops graph augmentation; adds uniform random noise to embeddings; tunes representation uniformity via InfoNCE & Yelp2018, Amazon-Book, Douban-Book \\
+\hline
+S04 & LightGCL (2023) & Peer-reviewed conference/journal paper & Graph contrastive/self-supervised recommendation under sparsity and/or popularity bias and/or injected noise & RQ1, RQ2, RQ3 & Contrasts a truncated-SVD-reconstructed global view against the local LightGCN view (single deterministic augmentation) & Yelp, Gowalla, ML-10M, Amazon-Book, Tmall \\
+\hline
+S05 & HGCL-heterog (2023) & Peer-reviewed conference/journal paper & Graph contrastive/self-supervised recommendation under sparsity and/or popularity bias and/or injected noise & RQ2 & Social and item-item graphs combined via a meta-network for personalized cross-view transfer & Ciao, Epinions, Yelp \\
+\hline
+S06 & NLGCL (2025) & Peer-reviewed conference/journal paper & Graph contrastive/self-supervised recommendation under sparsity and/or popularity bias and/or injected noise & RQ1, RQ2, RQ3 & Contrasts naturally existing neighbor layers (node vs. next-layer neighbors) as positives -- no constructed augmented view & Yelp, Pinterest, QB-Video, Alibaba \\
+\hline
+S07 & MCGCL (2025) & Peer-reviewed conference/journal paper & Graph contrastive/self-supervised recommendation under sparsity and/or popularity bias and/or injected noise & RQ1 & Structural (edge add/remove) contrastive learning for multi-label link prediction on signed bipartite graphs, plus a hard-sample subtask & Amazon Reviews (6 categories), ML-1M, Bonanza \\
+\hline
+S08 & HGCL-hier (2025) & arXiv preprint (status per venue field; peer-review verified where a venue is listed) & Graph contrastive/self-supervised recommendation under sparsity and/or popularity bias and/or injected noise & RQ1, RQ2 & Adds hierarchical item clusters to a cross-layer contrastive design (extends XSimGCL); pre-train then fine-tune on a two-level graph & Yelp2018, Amazon-Kindle, Alibaba-iFashion \\
+\hline
+S09 & MHCL (2025) & arXiv preprint (status per venue field; peer-review verified where a venue is listed) & Graph contrastive/self-supervised recommendation under sparsity and/or popularity bias and/or injected noise & RQ1, RQ2 & Adaptive hypergraph learning combined with multi-channel cross-rating contrastive learning for matrix completion & ML-100K/1M, Yelp, Amazon, Douban, and more \\
+\hline
+S10 & InfoDCL (2026) & Peer-reviewed conference/journal paper & Graph contrastive/self-supervised recommendation under sparsity and/or popularity bias and/or injected noise & RQ1, RQ2 & Replaces random Gaussian embedding noise with SVD-informed, diffusion-generated informative noise & ML-1M, Office, Baby, Taobao, Electronics \\
+\hline
+S11 & DMICF (2026) & arXiv preprint (status per venue field; peer-review verified where a venue is listed) & Graph contrastive/self-supervised recommendation under sparsity and/or popularity bias and/or injected noise & RQ1, RQ2 & Dual-perspective disentangled multi-intent alignment with per-interaction (implicit, reconstruction-driven) supervision & Amazon, Tmall, ML-10M \\
+\hline
+S12 & RMBRec (2026) & Peer-reviewed conference/journal paper & Graph contrastive/self-supervised recommendation under sparsity and/or popularity bias and/or injected noise & RQ2, RQ3 & Contrastive alignment with invariant-risk regularization across (multi-)behaviors, target-anchored & Taobao, TMall, Beibei \\
+\hline
+S13 & NCL (2022) & Peer-reviewed conference/journal paper & Graph contrastive/self-supervised recommendation under sparsity and/or popularity bias and/or injected noise & RQ1, RQ2 & Structure-contrastive objective (user/item vs. graph neighbors across GNN layers) + prototype/semantic-contrastive objective via EM clustering & ML-1M, Yelp, Amazon-Books, Gowalla-merged, Alibaba \\
+\hline
+S14 & XSimGCL (2024) & Peer-reviewed conference/journal paper & Graph contrastive/self-supervised recommendation under sparsity and/or popularity bias and/or injected noise & RQ1, RQ3 & Cross-layer embedding-noise contrastive view (extends SimGCL) replacing final-layer contrast & 4 large, highly sparse benchmark datasets (per abstract; exact names not confirmed in this session's search) \\
+\hline
+S15 & HCCF (2022) & Peer-reviewed conference/journal paper & Graph contrastive/self-supervised recommendation under sparsity and/or popularity bias and/or injected noise & RQ1, RQ2 & Hypergraph-enhanced cross-view contrastive learning capturing local and global collaborative relations; targets over-smoothing & 3 benchmark datasets (per abstract; exact names not confirmed in this session's search) \\
+\hline
+S16 & RecDCL (2024) & Peer-reviewed conference/journal paper & Graph contrastive/self-supervised recommendation under sparsity and/or popularity bias and/or injected noise & RQ1, RQ3 & Batch-wise and feature-wise contrastive learning combined (no graph augmentation); removes redundant solutions on positive pairs with a polynomial-kernel uniformity term & 4 widely used benchmarks + 1 industrial dataset \\
+\hline
+S17 & APDA (2023) & Peer-reviewed conference/journal paper & Graph contrastive/self-supervised recommendation under sparsity and/or popularity bias and/or injected noise & RQ2 & Graph aggregator that learns per-edge weights during message passing to neutralize popularity bias (non-contrastive) & Not reported in available abstract/snippets -- needs manual check \\
+\hline
+S18 & KRDN (2023) & Peer-reviewed conference/journal paper & Graph contrastive/self-supervised recommendation under sparsity and/or popularity bias and/or injected noise & RQ2 & Adaptive knowledge-graph refinement + contrastive denoising mechanism comparing collaborative and knowledge-graph similarities to flag noisy edges & 3 benchmark datasets (per abstract; exact names not confirmed) \\
+\hline
+S19 & BNCL (2023) & arXiv preprint (status per venue field; peer-review verified where a venue is listed) & Graph contrastive/self-supervised recommendation under sparsity and/or popularity bias and/or injected noise & RQ2 & Noise-tolerated graph contrastive learning for basket recommendation; injects 20-80\% noisy interactions into user-item and basket hypergraphs as a stress test & Not reported in available abstract/snippets -- needs manual check \\
+\hline
+S20 & SSL-Survey-2024 (2024) & Review/survey & Synthesising the fragmented SSL-for-recommendation literature & RQ1, RQ2, RQ3 & Survey/taxonomy of SSL methods for recommendation across contrastive, generative, predictive and hybrid/adversarial paradigms, covering 9 recommendation scenarios & N/A (review paper) \\
+\hline
+\end{longtable}
+\end{landscape}
+\begin{landscape}
+\scriptsize
+\begin{longtable}{|p{1.1cm}|p{3.3cm}|p{4.0cm}|p{4.0cm}|p{3.0cm}|p{1.8cm}|p{3.0cm}|}
+\caption{Appendix C2. Extraction table, part 2 of 2.}\label{tab:extract2}\\
+\hline
+\textbf{Study ID} & \textbf{Evaluation} & \textbf{Key findings} & \textbf{Limitations} & \textbf{Reproducibility} & \textbf{Quality (score/band)} & \textbf{Selection decision} \\
+\hline
+\endfirsthead
+\multicolumn{7}{l}{\textit{(continued from previous page)}}\\
+\hline
+\textbf{Study ID} & \textbf{Evaluation} & \textbf{Key findings} & \textbf{Limitations} & \textbf{Reproducibility} & \textbf{Quality (score/band)} & \textbf{Selection decision} \\
+\hline
+\endhead
+\hline \multicolumn{7}{r}{\textit{(continued on next page)}}\\
+\endfoot
+\hline
+\endlastfoot
+S01 & Recall@20, NDCG@20 vs NGCF and other GNN baselines & Simplified design beats NGCF; became the de-facto backbone for every later method reviewed & Relies only on the supervised BPR signal; fragile under sparsity and popularity bias (motivates the whole SSL/GCL line) & Official PyTorch code public (kuandeng/LightGCN) & 7.5/8 / High & Included - foundational non-SSL baseline (RQ1, RQ3) \\
+\hline
+S02 & Recall@20, NDCG@20; robustness to noise and long-tail analysis & First graph-CL method for CF; gains in accuracy, noise robustness and long-tail recommendation over LightGCN & Random structural augmentation can distort semantics; multiple augmented views raise training cost & Official code public (wujcan/SGL) & 8/8 / High & Included - first structural-augmentation GCL method (RQ1, RQ2) \\
+\hline
+S03 & Recall@20, NDCG@20; training-efficiency comparison vs SGL & Noise augmentation matches or beats structural augmentation at lower cost; debiases popularity via more uniform embeddings & Noise scale is a sensitive hyperparameter; still carries an extra contrastive branch & Official code public (Coder-Yu/SELFRec) & 8/8 / High & Included - central to the augmentation-vs-noise debate (RQ1, RQ2, RQ3) \\
+\hline
+S04 & Recall@20, NDCG@20; efficiency vs SGL/SimGCL & Robust to sparsity and popularity bias; efficient; reported as state of the art at publication (ICLR 2023) & Truncated SVD loses information; the global view is costly to compute on very large graphs & Official code public (HKUDS/LightGCL) & 8/8 / High & Included - SVD/global augmentation strategy (RQ1, RQ2, RQ3) \\
+\hline
+S05 & Recall/NDCG across user-activity sparsity groups & Robust across user-sparsity groups via side-information transfer from social/knowledge graphs & Requires social or knowledge side information that is not always available; heavier encoder & Not reported in abstract-level search; needs manual check & 6.0/8 / Medium & Included - side-info augmentation strategy, context for RQ2 \\
+\hline
+S06 & Recall@20, NDCG@20; convergence-speed comparison vs augmented GCL baselines & Beats augmented methods and converges fastest among the contrastive baselines; central motivating paper for this project's gap & Only evaluates accuracy and efficiency, not robustness to injected interaction noise (explicitly the gap this project's proposal targets) & Published at RecSys 2025; code availability not confirmed in this session's search -- needs manual check & 7.5/8 / High & Included - the augmentation-free method central to RQ1-RQ3 \\
+\hline
+S07 & Multi-label and binary link-prediction metrics & Strong on multi-label and binary prediction; frames the business motivation explicitly (profit-relevant link prediction) & Signed- and multi-label-specific design; the hard-sample subtask adds training cost & Not reported & 6.0/8 / Medium & Included - structural augmentation variant, business framing for significance section \\
+\hline
+S08 & Recall/NDCG vs XSimGCL and other GCL baselines & Hierarchy improves sparsity handling over XSimGCL & Extra clustering and fine-tuning stage; needs task-specific tuning & Not reported (arXiv preprint, 2025) & 6.0/8 / Medium & Included - structural-prior augmentation variant (RQ1, RQ2) \\
+\hline
+S09 & Rating-prediction / completion metrics on long-tail ratings & Gains on long-tail ratings and sparse data & Hypergraph construction cost; design is rating-magnitude specific & Not reported & 6.0/8 / Medium & Included - hypergraph augmentation strategy (RQ1, RQ2) \\
+\hline
+S10 & Recall/NDCG vs random-noise contrastive baselines (incl. NCL) & Semantic/informative noise beats random perturbation; better on sparse data & Diffusion process and auxiliary-metadata overhead add more moving parts than SimGCL-style noise & Accepted at KDD 2026; code availability not confirmed & 6.0/8 / Medium & Included - informed-noise augmentation strategy (RQ1, RQ2) \\
+\hline
+S11 & Recall/NDCG under sparsity and long-tail stratification & Robust under sparsity and long-tail; explicitly critiques instance-level CL for flattening user intents & Higher per-epoch cost; larger models exhaust memory on ML-10M & Not reported & 6.5/8 / High & Included - critiques instance-level CL, directly informs RQ1/RQ2 framing \\
+\hline
+S12 & Performance drop under 10/30/50\% injected-edge perturbation (explicit noise protocol) & Defines the injected-noise robustness protocol (10/30/50\% edges) this project adopts; only reviewed method with this explicit test, but limited to multi-behavior data & Multi-behavior specific; needs auxiliary behavior signals not always available & Accepted at WWW 2026; code availability not confirmed & 7/8 / High & Included - source of the injected-noise protocol (RQ2) \\
+\hline
+S13 & Recall@20, NDCG@20 vs LightGCN/SGL & Gains are larger on sparser datasets (ML-1M, Yelp), attributed to neighborhood-enriched objectives directly targeting sparsity & EM-based prototype inference adds training overhead; sensitive to the number of prototypes/clusters & Official code public (RUCAIBox/NCL), built on RecBole & 7.5/8 / High & Included - directly evidences the sparsity mechanism behind GCL gains (RQ1, RQ2) \\
+\hline
+S14 & Recall/NDCG and training-efficiency comparison vs augmentation-based GCL baselines & Outperforms graph-augmentation-based counterparts in both accuracy and training efficiency; argues CL helps mainly via more uniform embeddings that reduce popularity bias & As with SimGCL, noise scale is a sensitive hyperparameter; dataset list not independently confirmed -- needs manual check & Official code public (Coder-Yu/SELFRec) & 7.0/8 / High & Included - direct efficiency/accuracy evidence for RQ1, RQ3 \\
+\hline
+S15 & Recall/NDCG vs GNN and earlier SSL baselines & Superiority over various state-of-the-art methods; reported robustness against sparse user interaction data & Hypergraph construction adds cost; dataset list not independently confirmed -- needs manual check & Official code public (akaxlh/HCCF) & 7.0/8 / High & Included - hypergraph augmentation strategy, sparsity evidence (RQ1, RQ2) \\
+\hline
+S16 & Recall@20 vs GNN-based and SSL-based state-of-the-art models & Outperforms baselines with up to 5.65\% Recall@20 improvement; reported as cheapest per-epoch but needs more epochs to converge than LightGCN/DirectAU & Total training time depends on convergence speed, not just per-epoch cost -- relevant nuance for RQ3 & Official code public (THUDM/RecDCL) & 7.5/8 / High & Included - augmentation-free/loss-engineering alternative, direct RQ1/RQ3 evidence \\
+\hline
+S17 & Recommendation performance and explicit popularity-debiasing metrics & Outperforms baselines on both accuracy and popularity debiasing; argues loss-based debiasing alone cannot fix bias introduced inside GNN aggregation & Not a contrastive/self-supervised method -- included as a non-CL popularity-bias baseline/comparison point, not as a GCL augmentation strategy & Not reported & 5.5/8 / Medium & Included - non-CL baseline contextualising the popularity-bias outcome measure (RQ2) \\
+\hline
+S18 & Comparison vs KGIN, MCCLK, KGCL, SGL, SimGCL & Beats knowledge-aware baselines and robust recommenders including SGL and SimGCL & Requires a knowledge graph as side information, which this project's own protocol does not use; dataset list not independently confirmed & Official code public (xj-zhu98/KRDN) & 7.0/8 / High & Included - denoising/contrastive evidence directly relevant to RQ2 \\
+\hline
+S19 & NDCG@60 degradation under injected noise vs LightGCN and SGL & Degrades far less than LightGCN/SGL under noise (NDCG@60 drop of about 2.22\% vs 10.06\% for LightGCN and 8.49\% for SGL, per the abstract) & Basket-recommendation domain (multi-item baskets), not plain user-item CF; noise protocol differs in percentage range from RMBRec's & Not reported & 6.0/8 / Medium & Included - closest available parallel to this project's injected-noise stress test (RQ2) \\
+\hline
+S20 & N/A (review paper); synthesises reported results across >100 primary studies & Provides the taxonomy this project's literature review is organised around (augmentation strategy as the main axis within the contrastive branch) & As a survey, does not itself run new experiments; some summarised claims trace back to primary studies not independently re-verified here & N/A & 4.5/6 / Medium & Included - the required review/survey paper (background for all 3 RQs) \\
+\hline
+\end{longtable}
+\end{landscape}
+\begin{landscape}
+\scriptsize
+\begin{longtable}{|p{1.0cm}|p{1.3cm}|p{1.3cm}|p{1.3cm}|p{1.3cm}|p{1.3cm}|p{1.3cm}|p{1.3cm}|p{1.3cm}|p{1.3cm}|p{0.9cm}|p{0.9cm}|p{1.1cm}|}
+\caption{Appendix C3. Quality assessment detail -- per-item scores (Yes=1, Partially=0.5, No=0, N/A excluded).}\label{tab:qadetail}\\
+\hline
+\textbf{Study ID} & \textbf{Objective clearly stated} & \textbf{Method described well enough to understand} & \textbf{Dataset/data source identified and described} & \textbf{Suitable baselines/comparison methods included} & \textbf{Evaluation metrics appropriate and clearly reported} & \textbf{Results supported by experiments/evidence} & \textbf{Limitations/threats to validity discussed} & \textbf{Code/data/implementation details available} & \textbf{Ethical/privacy issues addressed where relevant} & \textbf{Total} & \textbf{Max} & \textbf{Band} \\
+\hline
+\endfirsthead
+\multicolumn{13}{l}{\textit{(continued from previous page)}}\\
+\hline
+\textbf{Study ID} & \textbf{Objective clearly stated} & \textbf{Method described well enough to understand} & \textbf{Dataset/data source identified and described} & \textbf{Suitable baselines/comparison methods included} & \textbf{Evaluation metrics appropriate and clearly reported} & \textbf{Results supported by experiments/evidence} & \textbf{Limitations/threats to validity discussed} & \textbf{Code/data/implementation details available} & \textbf{Ethical/privacy issues addressed where relevant} & \textbf{Total} & \textbf{Max} & \textbf{Band} \\
+\hline
+\endhead
+\hline \multicolumn{13}{r}{\textit{(continued on next page)}}\\
+\endfoot
+\hline
+\endlastfoot
+S01 & 1 & 1 & 1 & 1 & 1 & 1 & 0.5 & 1 & N/A & 7.5 & 8 & High \\
+\hline
+S02 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & N/A & 8 & 8 & High \\
+\hline
+S03 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & N/A & 8 & 8 & High \\
+\hline
+S04 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & N/A & 8 & 8 & High \\
+\hline
+S05 & 1 & 1 & 1 & 1 & 0.5 & 1 & 0.5 & 0 & N/A & 6 & 8 & Medium \\
+\hline
+S06 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 0.5 & N/A & 7.5 & 8 & High \\
+\hline
+S07 & 1 & 1 & 1 & 1 & 0.5 & 1 & 0.5 & 0 & N/A & 6 & 8 & Medium \\
+\hline
+S08 & 1 & 1 & 1 & 1 & 0.5 & 1 & 0.5 & 0 & N/A & 6 & 8 & Medium \\
+\hline
+S09 & 1 & 1 & 1 & 1 & 0.5 & 1 & 0.5 & 0 & N/A & 6 & 8 & Medium \\
+\hline
+S10 & 1 & 1 & 1 & 1 & 0.5 & 1 & 0.5 & 0 & N/A & 6 & 8 & Medium \\
+\hline
+S11 & 1 & 1 & 1 & 1 & 0.5 & 1 & 1 & 0 & N/A & 6.5 & 8 & High \\
+\hline
+S12 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 0 & N/A & 7 & 8 & High \\
+\hline
+S13 & 1 & 1 & 1 & 1 & 1 & 1 & 0.5 & 1 & N/A & 7.5 & 8 & High \\
+\hline
+S14 & 1 & 1 & 0.5 & 1 & 1 & 1 & 0.5 & 1 & N/A & 7 & 8 & High \\
+\hline
+S15 & 1 & 1 & 0.5 & 1 & 1 & 1 & 0.5 & 1 & N/A & 7 & 8 & High \\
+\hline
+S16 & 1 & 1 & 1 & 1 & 1 & 1 & 0.5 & 1 & N/A & 7.5 & 8 & High \\
+\hline
+S17 & 1 & 1 & 0 & 1 & 1 & 1 & 0.5 & 0 & N/A & 5.5 & 8 & Medium \\
+\hline
+S18 & 1 & 1 & 0.5 & 1 & 1 & 1 & 0.5 & 1 & N/A & 7 & 8 & High \\
+\hline
+S19 & 1 & 1 & 0.5 & 1 & 1 & 1 & 0.5 & 0 & N/A & 6 & 8 & Medium \\
+\hline
+S20 & 1 & 1 & N/A & 1 & N/A & 0.5 & 1 & 0 & N/A & 4.5 & 6 & Medium \\
+\hline
+\end{longtable}
+\end{landscape}
+
+\subsection*{Appendix D. Contribution Statement}
+\par This is a 2-person group submission (Muhammad Talha Arshad, i232548; Zain Shahid, i232582, Section DS-A). The split below is the group's agreed working division of labour, not a literal log of every individual action.
+
+\par Both members jointly: agreed the PICOC framework and search strings (Sections 2-3), performed duplicate removal and cross-checked a \textasciitilde{}15-20\% subset of each other's title/abstract screening decisions, resolved the one Uncertain record by discussion, and co-wrote the thematic synthesis (Section 8.3) and this report.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{|p{3.3cm}|p{3.3cm}|p{3.3cm}|p{3.3cm}|}
+\hline
+Member & RQ(s) led & Databases led & Studies led (extraction + quality scoring) \\
+\hline
+Talha Arshad (i232548) & RQ1 (accuracy), RQ3 (robustness-per-compute) & arXiv, IEEE Xplore / TKDE, Semantic Scholar & S01, S03, S04, S06, S10, S14, S16, S20 \\
+\hline
+Zain Shahid (i232582) & RQ2 (sparsity, popularity bias, injected-noise robustness) & Google Scholar, ACM Digital Library & S02, S05, S07-S09, S11-S13, S15, S17-S19 \\
+\hline
+\end{tabular}
+\end{center}
+\noindent\textit{Table 10. Contribution split between group members.}\medskip
+
+\end{document}

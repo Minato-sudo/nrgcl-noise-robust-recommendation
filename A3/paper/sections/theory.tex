@@ -1,0 +1,8 @@
+\section{Theoretical Background}\label{sec:theory}
+
+Three ideas underpin the study. The first is the \textit{alignment and uniformity} view of contrastive learning \cite{wang2020alignment}. The contrastive loss pulls two views of the same node together (alignment) and spreads all nodes over the unit sphere (uniformity). For recommendation, uniformity is what pushes popular items apart from the rest and gives long-tail items a chance to be ranked \cite{yu2022simgcl}. It also warns that the contrast can be distorted when the graph that produces the views is itself corrupted.
+
+The second idea is the \textit{memorization effect} of deep networks \cite{arpit2017memorization}: a network fits clean, regular patterns first and memorises noisy examples only later. A false interaction is hard to explain from the rest of a user's history, so its loss stays high in early epochs, and dropping the largest losses keeps it out of the gradient \cite{wang2021tce}. The same rule also drops true but hard positives, so we test it only as an alternative specification.
+
+The third idea is \textit{homophily} in message passing. LightGCN assumes that connected users and items are similar, so averaging over neighbours removes noise like a low-pass filter \cite{he2020lightgcn}. A false edge breaks this assumption and mixes unrelated signals into both endpoints. Structure denoising work \cite{ye2023robustgcf,gao2022sgdl} uses embedding similarity to find such edges. Component C2 follows this idea in its simplest form and removes the least similar edges from the propagation graph. Table~\ref{tab:constructs} in the Appendix defines the constructs used in the study.
+

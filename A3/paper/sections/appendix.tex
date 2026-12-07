@@ -1,0 +1,114 @@
+\appendices
+\section{Supplementary Tables}\label{app:tables}
+Tables~\ref{tab:notation} to \ref{tab:long} give the notation, the construct definitions, the $\lambda$ selection, the cost comparison, the analysis configuration and the training budget check referred to in the main text.
+
+\begin{table}[!h]
+\caption{Notation}\label{tab:notation}
+\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}p{1.5cm}X@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$\mathcal{U},\mathcal{I},N$ & Users, items, $N=|\mathcal{U}|+|\mathcal{I}|$ nodes \\
+$\mathbf{E}^{(l)},\mathbf{e}^{(l)}_v$ & Embeddings after layer $l$ (all nodes, node $v$), $D=64$ \\
+$\hat{\mathbf{A}},\hat{\mathbf{A}}_t$ & Normalised adjacency (full, pruned at epoch $t$) \\
+$L$ & Number of propagation layers ($L=3$) \\
+$\boldsymbol{\Delta},\epsilon$ & Uniform embedding noise and its length ($\epsilon=0.1$) \\
+$\mathbf{s},s_v$ & Node weights of the gate (AsGCL, C1) \\
+$\mathbf{W}_1,\mathbf{W}_2,h$ & AsGCL gate weights and hidden width ($h=64$) \\
+$\mathbf{z}_v$ & Final (ranking) embedding of node $v$ \\
+$\ell_{uij},\mathcal{B}$ & BPR loss of a triple, mini-batch \\
+$\tau,\lambda,\beta$ & Temperature (0.2), contrastive weight, L2 weight ($10^{-4}$) \\
+$\rho(t),\rho_{max}$ & Truncation rate (alternative spec.) and its maximum (0.1) \\
+$\kappa(t),\kappa_{max}$ & C2 pruning rate at epoch $t$ and its maximum (0.1) \\
+$T_w$ & Warm-up epochs for the ramps (10) \\
+$d_v$ & Training degree of node $v$ \\
+$r$ & Injected noise ratio \\
+$\mathcal{T}_u,\mathcal{R}^K_u$ & Held-out items, top-$K$ list of user $u$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!h]
+\caption{Construct definitions and how each is measured}\label{tab:constructs}
+\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}p{1.65cm}X@{}}
+\toprule
+Construct & Definition and measure \\
+\midrule
+Accuracy & Share of a user's held-out items found in the top-$K$ list; Recall@$K$ and NDCG@$K$, $K\in\{10,20\}$ \cite{he2020lightgcn}. \\
+Injected noise & False positive interactions added to training at ratio $r$ of the clean training set, $r\in\{0,0.1,0.3,0.5\}$. \\
+Robustness & Relative drop in Recall@20 from clean to noisy training, $\mathrm{RD}(r)$ in Eq.~\eqref{eq:rd}. \\
+Sparsity (user activity) & Training interactions per user; users are split into tertiles (cold, medium, active). \\
+Long-tail quality & Recall@20 counted only on test items outside the top 20\% most popular items; catalogue coverage of top-20 lists. \\
+Efficiency & Trainable parameters, seconds per epoch, time to the best epoch and peak GPU memory. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!h]
+\caption{Selection of $\lambda$ on MovieLens-1M (validation Recall@20, best epoch in brackets)}\label{tab:tuning}
+\centering
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & $\lambda=0.01$ & $\lambda=0.05$ & $\lambda=0.2$ \\
+\midrule
+\tabinput{tables/tuning_results.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!h]
+\caption{Cost on clean data: parameters (millions), seconds per epoch, best epoch, minutes to best epoch and peak GPU memory (MB)}\label{tab:eff}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Data & Model & Param. & s/ep. & Best ep. & Min. & Mem. \\
+\midrule
+\tabinput{tables/efficiency_results.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!h]
+\caption{Analysis configuration}\label{tab:config}
+\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}p{2.6cm}X@{}}
+\toprule
+Setting & Value \\
+\midrule
+Sample size (test users) & 6{,}033 (MovieLens-1M); 29{,}858 (Gowalla) \\
+Response rate & Not applicable (secondary data, all users kept after screening) \\
+Estimation & Mini-batch Adam, BPR $+$ InfoNCE, full-ranking evaluation \\
+Missing data & None in the raw fields; no imputation needed \\
+Seeds & 1, 2, 3 (split seed 2026, noise seed fixed per $r$) \\
+Noise ratios $r$ & 0, 0.1, 0.3, 0.5 (MovieLens-1M); 0, 0.3 (Gowalla) \\
+Bootstrap & 5{,}000 resamples of users, seed 2026 \\
+Tests & Wilcoxon signed-rank on seed-averaged per-user scores \cite{wilcoxon1945}, Holm correction \cite{holm1979} \\
+Significance level & $\alpha=0.05$ (two-sided) \\
+Software & Python 3.12.3, PyTorch 2.11.0, SciPy 1.17.1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!h]
+\caption{Training budget check on MovieLens-1M (seed 1): test Recall@20 after 120 and 240 epochs, tail Recall@20 and best epoch of the 240-epoch run, and the first epoch reaching 95\% of the best validation score}\label{tab:long}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+$r$ & Model & R@20 (120) & R@20 (240) & Tail & Best ep. & 95\% ep. \\
+\midrule
+\tabinput{tables/long_budget.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+

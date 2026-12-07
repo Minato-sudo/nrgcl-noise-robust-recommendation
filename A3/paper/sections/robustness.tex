@@ -1,0 +1,40 @@
+\section{Robustness Analysis}\label{sec:robust}
+
+\subsection{Nested Ablation (H4)}
+To find out which component carries the gain, we removed one component at a time and retrained with the same seeds and budget (Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation}). Pruning (C2) carries the gain. Without it, NRGCL loses 7.6\% of its Recall@20 at 30\% noise (0.2134 against 0.2311, $p_{\text{Holm}}<0.001$, $r_{rb}=0.38$) and falls back to about the level of AsGCL, and its tail recall drops from 0.0644 to 0.0559, close to the 0.0551 of AsGCL. Putting the AsGCL node gate back in place of C1 changes Recall@20 by only $-0.3$\% ($p_{\text{Holm}}=0.270$), so C1 makes the model smaller but not more accurate. On clean data neither change moves Recall@20 by more than 0.2\%.
+
+\begin{table}[!t]
+\caption{Nested ablation and alternative specifications (test Recall@20, mean $\pm$ s.d.; $\Delta$ is the change from full NRGCL in \%)}\label{tab:ablation}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1.7pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{Clean} & \multicolumn{2}{c}{30\% noise} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Data & Variant & R@20 & $\Delta$ & R@20 & $\Delta$ \\
+\midrule
+\tabinput{tables/ablation_results.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_ablation.pdf}
+\caption{Change in Recall@20 when a component is removed or replaced, relative to full NRGCL.}\label{fig:ablation}
+\end{figure}
+
+\subsection{Alternative Specifications}
+\textit{Truncated loss instead of pruning.} The truncated BPR loss of Wang et al. \cite{wang2021tce} drops the 10\% of positive pairs with the largest loss in each batch. Added to NRGCL, it lowered clean Recall@20 by 1.0\% and raised it by only 0.9\% at 30\% noise, because the largest losses also come from true but hard positives. We therefore left it out of the final model.
+
+\textit{Augmentation-free contrast.} We also replaced the noisy cross-layer contrast with an augmentation-free view that contrasts each node's own embedding with its first-layer embedding, the normalised sum of its one-hop neighbours, without added noise, in the spirit of NLGCL \cite{xu2025nlgcl}. With the $\lambda$ chosen for NRGCL this view collapsed (Recall@20 below 0.01), as LightGCL did, so it was trained with $\lambda=0.01$. It then lost 16.3\% of the Recall@20 of NRGCL on clean data and 8.8\% at 30\% noise, so the noisy cross-layer view of AsGCL is the better contrast for these data.
+
+\textit{Stronger pruning.} Doubling the final pruning rate from $\kappa_{\max}=0.1$ to $0.2$ lowered Recall@20 by 0.6\% on clean data and by 2.2\% at 30\% noise, but raised tail recall to 0.0722 and 0.0703. The default $\kappa_{\max}=0.1$ is therefore a sensible choice, and stronger pruning trades accuracy for long-tail reach.
+
+\textit{Longer training budget.} Because AsGCL was still improving at epoch 120 under noise, we trained both models for 240 epochs at 30\% and 50\% noise (seed 1, Table~\ref{tab:long} in the Appendix). AsGCL then ended 2.5\% and 1.5\% above NRGCL, while NRGCL reached 95\% of its best validation score 28 to 48 epochs earlier and kept a 12\% to 17\% higher tail recall, as discussed under \Hyp{2}.
+
+\subsection{Second Sample and Subsample}
+\textit{Gowalla.} The second sample confirms the direction of the main results at a smaller size: NRGCL is 0.7\% better on clean data and 2.3\% better at 30\% noise, the cold third gains most, and the parameters fall by 67\% (Tables~\ref{tab:main}, \ref{tab:noise} and \ref{tab:groups}). The Gowalla ablation (two seeds) repeats the ML-1M pattern: without pruning NRGCL falls to the level of AsGCL ($-2.3$\%, $p_{\text{Holm}}<0.001$), while the AsGCL gate in place of C1 changes nothing ($+0.3$\%, $p_{\text{Holm}}=0.805$). Under 30\% noise both models reached their best epoch well inside the 100-epoch budget, which fits the explanation in Section~\ref{sec:results} that the gap is small once AsGCL has time to converge.
+
+\textit{Subsample of users.} The user activity thirds in Table~\ref{tab:groups} act as a subsample analysis: the direction of the effect is the same in all three groups under 30\% noise, and it is largest for the cold third. Across seeds the standard deviation of Recall@20 stays below 0.002 for both models in every setting, so the conclusions do not depend on a lucky seed.

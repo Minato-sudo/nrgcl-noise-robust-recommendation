@@ -1,0 +1,21 @@
+\section{Practical Implications and Case Study}\label{sec:case}
+
+\subsection{Practical Implications}
+Three lessons follow for firms that train recommenders on implicit feedback. First, a model that wins on a clean benchmark is not automatically the best choice for raw production logs: under 30\% and 50\% noise the plain LightGCN baseline was more accurate than either contrastive model, also for cold users. Second, how long a model is trained matters as much as which model is chosen: with a fixed retraining window NRGCL recovered from noise much faster than AsGCL, but with twice the epochs the difference disappeared. Third, accuracy is not the only goal. Under noise LightGCN fell back on popular titles, with a tail recall of 0.025 at 30\% noise against 0.064 for NRGCL, so a platform that wants its back catalogue to be watched faces a real trade-off between the two.
+
+\subsection{Case Study: A Video-on-Demand Platform}
+\textit{Scenario.} Consider a mid-sized video-on-demand (VoD) service in Pakistan with about 400{,}000 subscribers and a catalogue of 15{,}000 titles. Its home page shows a row of 20 personalised titles from a model retrained nightly on watch and click logs. The logs contain false positives from autoplay, accidental taps, shared family accounts and bots (Fig.~\ref{fig:case}). The product team wants to know whether to replace its current AsGCL-type recommender.
+
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{\input{diagrams/case_study}}
+\caption{Case-study scenario: decision process for a video-on-demand platform choosing between AsGCL, NRGCL and LightGCN. The threshold on the estimated noise share $\hat r$ comes from Table~\ref{tab:noise}.}\label{fig:case}
+\end{figure*}
+
+\textit{Step 1: noise audit.} The team labels a random sample of 2{,}000 logged plays as genuine or false, using simple rules (play stopped within 60 seconds, autoplay flag, play while the app is in the background, known bot accounts). The share of false plays estimates the noise ratio $\hat r$ to within about $\pm 2$ percentage points.
+
+\textit{Step 2: model choice.} Our results give a two-part rule. At 10\% noise AsGCL was 0.9\% better than NRGCL and at 30\% NRGCL was 6.2\% better under the same budget; a straight line between these points crosses zero at about 12.5\%, and with a safety margin we set the threshold at $\hat r \geq \RULER{}$. Below it the two contrastive models are close, and the team can keep AsGCL or switch on cost (Step 2b). Above it the current AsGCL-type model is the weakest choice in a fixed nightly window (Step 2a). The team then picks LightGCN if overall accuracy is the only goal, since it was about 2\% more accurate than NRGCL at 30\% noise, or NRGCL if long-tail reach also counts, since NRGCL found 2.6 times as many relevant long-tail titles.
+
+\textit{Steps 3 and 4: offline check and online test.} The new model is first checked on a held-out week of logs with our metrics (Recall@20 overall, for the least active third and for long-tail titles) and then shown to 10\% of traffic in a two-week A/B test. The KPIs mirror the offline metrics: titles started from the top-20 row, first-month engagement of new subscribers and the number of distinct titles played. The audit of Step 1 is repeated monthly, since autoplay settings and bot activity change.
+
+\textit{Expected effect.} Suppose the audit finds $\hat r=30\%$, which is plausible for a service with aggressive autoplay, the nightly window allows about 120 epochs, and the content team wants older titles to be watched. Our MovieLens-1M results then favour NRGCL. Compared with the current AsGCL-type model it should give about 6\% more relevant titles in the top-20 row overall and about 13\% more for new and light subscribers; compared with LightGCN it gives up about 2\% of accuracy for 2.6 times the long-tail recall. If one in five titles started comes from the row, a 6\% gain in relevance would add roughly 1\% more plays from the home page. This is a rough estimate; offline Recall does not translate one to one into business value \cite{jannach2019business}, which is why Step 4 is required.

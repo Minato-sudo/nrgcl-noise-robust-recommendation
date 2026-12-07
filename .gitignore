@@ -1,0 +1,19 @@
+# Raw datasets: public, re-downloadable, licence does not allow redistribution
+A3/analysis/data/raw/
+# Yelp data is not used in the final paper and Yelp terms forbid redistribution
+A3/analysis/data/processed/yelp2018.npz
+
+# LaTeX build files
+A3/paper/*.aux
+A3/paper/*.log
+A3/paper/*.out
+A3/paper/*.bbl
+A3/paper/*.blg
+A3/paper/*.synctex.gz
+A3/paper/*.fls
+A3/paper/*.fdb_latexmk
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

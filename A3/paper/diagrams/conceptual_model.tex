@@ -1,0 +1,34 @@
+% Conceptual (research) model of the study. Drawn in TikZ by the authors.
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, fill=white},
+  comp/.style={box, fill=gray!12, text width=3.4cm, minimum height=0.85cm},
+  outc/.style={box, text width=3.2cm, minimum height=0.8cm},
+  arr/.style={-{Stealth[length=2mm]}, semithick},
+  hlab/.style={fill=white, inner sep=1.5pt, font=\scriptsize\bfseries}
+]
+% left column
+\node[box, text width=3.3cm, minimum height=1.5cm] (base) at (0,0.9)
+  {\textbf{Base model: AsGCL} \cite{li2025asgcl}\\[1pt] node gate $+$ LightGCN\\ $+$ noisy cross-layer contrast};
+\node[box, dashed, text width=3.3cm, minimum height=1.0cm] (mod) at (0,-1.5)
+  {\textbf{Moderator}: injected noise\\ ratio $r\in\{0,10,30,50\}\%$};
+% middle column: extended model
+\node[comp] (c1) at (5.0,1.3) {\textbf{C1} Degree-aware gate\\ ($D{+}2$ parameters)};
+\node[comp] (c2) at (5.0,0.1) {\textbf{C2} Similarity-guided\\ edge pruning ($\kappa$)};
+\node[font=\scriptsize, align=center, text width=3.4cm] (h4) at (5.0,-0.85) {\textbf{H4}: removing C1 or C2\\ lowers Recall@20};
+\node[draw, dashed, rounded corners=3pt, inner sep=5pt, fit=(c1)(c2)(h4),
+      label={[font=\scriptsize]above:\textbf{Extended model: NRGCL}}] (ext) {};
+\node[box, dotted, text width=3.4cm, font=\scriptsize] (alt) at (5.0,-2.1) {Tested, not kept: truncated BPR, augmentation-free contrast};
+% right column: outcomes
+\node[outc] (o1) at (10.4,1.95) {Accuracy\\ (Recall@20, NDCG@20)};
+\node[outc] (o2) at (10.4,0.75) {Robustness to\\ injected noise};
+\node[outc] (o3) at (10.4,-0.45) {Cold-user and\\ long-tail quality};
+\node[outc] (o4) at (10.4,-1.65) {Efficiency\\ (parameters, time)};
+% arrows
+\draw[arr] (base.east) -- node[hlab, above]{extends} (base.east -| ext.west);
+\foreach \o/\h in {o1/H1, o2/H2, o3/H3, o4/H5} {
+  \draw[arr] (ext.east |- \o) -- node[hlab, pos=0.45]{\h} (\o.west);
+}
+\draw[arr, dashed] (mod.east) -- (8.15,-1.5) -- (8.15,0.68);
+\node[font=\scriptsize, fill=white, inner sep=1pt] at (8.15,-1.05) {moderates H2};
+\end{tikzpicture}

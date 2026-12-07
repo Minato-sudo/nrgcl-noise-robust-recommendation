@@ -1,0 +1,95 @@
+\section{Results and Discussion}\label{sec:results}
+
+\subsection{Replication of the Base Paper}
+Table~\ref{tab:main} reports the clean-data results next to the values published in the base paper. Our AsGCL reaches a Recall@20 of 0.2999 on MovieLens-1M, 4.4\% above the published 0.2872 \cite{li2025asgcl}, and our LightGCN is 6.8\% above its published value. Both gaps point the same way, which suggests a difference in the split rather than in the models: the base paper does not state its split ratio, while we test on 10\% of each user's items, and a smaller test set tends to raise Recall. The key pattern of the base paper is reproduced: AsGCL is the best model on clean MovieLens-1M, 6.1\% ahead of LightGCN. On Gowalla our AsGCL reaches 0.1750, 20\% below the published 0.2197. We use the same public split but hold out 10\% of each user's training items for validation, so every model learns from fewer check-ins; our LightGCN (one seed) reaches 0.1662 against the published 0.1882 and was still improving when its 300-epoch limit ended, so part of the gap is shared by all models. AsGCL still leads LightGCN on Gowalla, by 5.3\% against 16.7\% in the base paper. Two reference models came out lower than published. SGL and SimGCL, trained with the budget and $\lambda$ of AsGCL, were still recovering from the dip shown in Fig.~\ref{fig:curves} when the budget ended. LightGCL collapsed with $\lambda=0.2$ (validation Recall@20 below 0.01), so it was trained with the smallest value of our grid, $\lambda=0.01$; it then reached 0.2601, 4.3\% below the published 0.2717. We therefore treat AsGCL as a faithful replication and use it as the base model in every comparison.
+
+\begin{table}[!t]
+\caption{Clean-data results (test set, mean $\pm$ s.d. over three seeds, one seed for LightGCN on Gowalla; best in bold). Pub. is the Recall@20 published in the base paper \cite{li2025asgcl}.}\label{tab:main}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Model & Recall@20 & NDCG@20 & Recall@10 & Tail R@20 & Pub. \\
+\midrule
+\tabinput{tables/main_results.tex}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Accuracy on Clean Data (H1)}
+On clean MovieLens-1M the two models are tied. NRGCL scores 0.2997 against 0.2999 for AsGCL; the bootstrap interval of the per-user difference, $[-0.0015, +0.0012]$, contains zero and the Wilcoxon test is far from significant ($p_{\text{Holm}}=0.805$). NDCG@20 is slightly lower for NRGCL (0.2930 against 0.2954, $p<0.001$), but the effect size is very small ($r_{rb}=-0.08$). On Gowalla NRGCL is 0.7\% better (0.1763 against 0.1750, $p_{\text{Holm}}=0.003$), but the effect is negligible ($r_{rb}=0.04$). \Hyp{1} is therefore \textbf{not supported}: the extension does not make the model more accurate when the data are clean.
+
+\subsection{Robustness to Injected Noise (H2)}
+Table~\ref{tab:noise} and Fig.~\ref{fig:noise} show the effect of fake interactions under the common 120-epoch budget. At 10\% noise AsGCL is still slightly ahead ($-0.9$\%, $p_{\text{Holm}}=0.028$, $r_{rb}=-0.06$). From 30\% the order reverses: NRGCL is 6.2\% better at 30\% noise and 50.4\% better at 50\% noise, with intervals far from zero and medium to large effect sizes ($r_{rb}=0.29$ and $0.85$). AsGCL loses 27.5\% and 54.3\% of its clean Recall@20 at these levels, NRGCL only 22.9\% and 31.3\%. Under a fixed budget, the gap therefore grows with the noise ratio, as predicted in Fig.~\ref{fig:concept}. Gowalla shows the same direction with a much smaller effect: at 30\% noise NRGCL is 2.3\% better ($r_{rb}=0.15$), and both models lose less than 10\% of their clean Recall@20.
+
+\begin{table*}[!t]
+\caption{Robustness to injected noise under a fixed budget (test Recall@20, mean $\pm$ s.d. over three seeds). Gain is NRGCL relative to AsGCL; drop is the loss from each model's own clean score; CI is the bootstrap 95\% interval of the mean per-user difference; $p$ is the Holm-adjusted Wilcoxon $p$-value.}\label{tab:noise}
+\centering
+\footnotesize
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Dataset & Noise $r$ & AsGCL (base) & NRGCL (ours) & Gain (\%) & Drop AsGCL / NRGCL (\%) & 95\% CI of difference & $p_{\text{Holm}}$ \\
+\midrule
+\tabinput{tables/noise_results.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_noise_robustness.pdf}
+\caption{Test Recall@20 as the share of injected noisy interactions grows (error bars: s.d. over seeds).}\label{fig:noise}
+\end{figure}
+
+Two further results limit this conclusion. First, Fig.~\ref{fig:curves} shows that under noise AsGCL is still climbing at epoch 120, while NRGCL climbs back to its early plateau 26 to 36 epochs earlier (seed 1) and levels off inside the budget. When we doubled the budget to 240 epochs (Section~\ref{sec:robust}), AsGCL caught up and ended slightly ahead (0.2351 against 0.2294 at 30\% noise, 0.2107 against 0.2075 at 50\%). Most of the gain in Table~\ref{tab:noise} is therefore a gain in \textit{speed}: pruning removes fake edges from the propagation graph, so the model recovers from noise in fewer epochs, but it does not end at a higher accuracy. Second, plain LightGCN, which has no contrastive loss, lost only 16.6\% and 18.1\% of its clean Recall@20 at 30\% and 50\% noise and ended above both contrastive models (0.2358 and 0.2315). LightGCN was trained with early stopping, but even at epoch 120 its validation Recall@20 was at least as high as that of NRGCL (0.2133 against 0.2125 at 30\% noise, 0.2123 against 0.1880 at 50\%). \Hyp{2} is therefore only \textbf{partially supported}: it holds under a fixed training budget, which is how production models are often retrained, but not at full convergence.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_training_curves.pdf}
+\caption{Validation Recall@20 during training on MovieLens-1M (seed 1).}\label{fig:curves}
+\end{figure}
+
+\subsection{Cold Users and Long-Tail Items (H3)}
+We split the test users into thirds by the number of training interactions (Table~\ref{tab:groups}). On clean and lightly noisy data the differences for the least active third are small ($+0.0030$, n.s., and $-0.0053$, $p_{\text{Holm}}=0.035$). Under heavier noise the cold users gain the most of any group: $+12.9$\% at 30\% noise (0.2145 against 0.1900, $r_{rb}=0.42$) and $+100.5$\% at 50\% noise (0.1552 against 0.0774, $r_{rb}=0.87$), both with $p_{\text{Holm}}<0.001$. A few fake items make up a large share of a short history, so quick recovery from noise helps these users most. The long-tail result is more robust than the accuracy result. NRGCL recommends more long-tail items on clean data (tail Recall@20 of 0.0661 against 0.0550, $+20$\%), covers more of the catalogue (0.535 against 0.493 of items appear in some top-20 list), and keeps a 12\% to 17\% tail advantage even after 240 epochs (Table~\ref{tab:long}). On Gowalla the cold third again gains most at 30\% noise ($+3.2$\%, 0.1719 against 0.1666, $r_{rb}=0.19$), but tail recall and coverage are almost the same for both models. \Hyp{3} is \textbf{partially supported}: it holds under 30\% and 50\% noise but not on clean or lightly noisy data.
+
+\begin{table}[!t]
+\caption{Recall@20 by user activity third, tail Recall@20 and catalogue coverage (means over three seeds)}\label{tab:groups}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{@{}lllccccc@{}}
+\toprule
+Data & $r$ & Model & Cold & Medium & Active & Tail & Cov. \\
+\midrule
+\tabinput{tables/group_results.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Efficiency (H5)}
+Table~\ref{tab:eff} in the Appendix compares the cost of the models. Replacing the node gate with the degree-aware gate cuts the trainable parameters from 1.86 to 0.62 million on MovieLens-1M (67\% fewer), since the gate shrinks from $2Nh$ to $D+2=66$ weights. On Gowalla the saving is the same 67\% (4.53 against 13.67 million), and on this larger graph NRGCL was even slightly faster per epoch (13.5 against 14.1 seconds on clean data). The pruning step costs time: NRGCL needs 3.16 seconds per epoch against 2.98 (6\% more), because it scores every training edge once per epoch. Under noise this is more than repaid by faster convergence: in the 240-epoch runs at 50\% noise NRGCL reached its best epoch after 128 epochs against 192 for AsGCL, which took 23\% less wall-clock time (1{,}242 against 1{,}619 seconds). \Hyp{5} is \textbf{partially supported}: the parameter claim holds, and the time claim holds on Gowalla and under noise, but not on clean MovieLens-1M.
+
+\subsection{Summary of Hypothesis Tests}
+Table~\ref{tab:hyp} summarises the five tests; \Hyp{4} is examined in Section~\ref{sec:robust}.
+
+\begin{table}[!t]
+\caption{Summary of hypothesis tests}\label{tab:hyp}
+\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}lXl@{}}
+\toprule
+Hyp. & Main evidence & Decision \\
+\midrule
+\Hyp{1} & Clean Recall@20 0.2997 vs 0.2999, $p_{\text{Holm}}=0.805$ & Not supported \\
+\Hyp{2} & $+6.2$\% and $+50.4$\% at 30\% and 50\% noise (120 epochs); AsGCL catches up at 240 epochs & Partially supported \\
+\Hyp{3} & Cold users $+12.9$\% and $+100.5$\% at 30\% and 50\% noise; n.s. on clean data & Partially supported \\
+\Hyp{4} & Without C2 $-7.6$\% (ML-1M) and $-2.3$\% (Gowalla) at 30\% noise, $p<0.001$; without C1 at most 0.3\%, n.s. & Partially supported \\
+\Hyp{5} & 67\% fewer parameters; 6\% more time per epoch, 23\% less time to best epoch at 50\% noise & Partially supported \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Discussion}
+The results are more modest than our hypotheses, and we think this is the main finding. On clean benchmark data, the setting of most studies in Table~\ref{tab:gap}, NRGCL adds nothing in accuracy. Under noise it helps in two ways: it reaches a good model in fewer epochs, and it spreads recommendations further into the long tail. It does not, however, make the contrastive model more robust than plain LightGCN, which is in line with Wang et al. \cite{wang2026backfires}, who show that contrastive training makes recommenders more sensitive to injected fake interactions in targeted attacks. It also qualifies the base paper's claim that its contrastive module reduces popularity bias \cite{li2025asgcl}: on clean data AsGCL had a lower tail recall than LightGCN, SimGCL and NRGCL. For practice, NRGCL is useful when the noise share is high and the retraining window is fixed, the situation we develop in Section~\ref{sec:case}.

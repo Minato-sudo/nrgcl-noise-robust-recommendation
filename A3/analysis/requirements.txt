@@ -1,0 +1,6 @@
+# Tested with Python 3.12.3 on Ubuntu (Linux 7.0), NVIDIA RTX 5050 8 GB, CUDA 13.0
+torch==2.11.0
+numpy==2.4.4
+scipy==1.17.1
+pandas==3.0.6
+matplotlib==3.10.8

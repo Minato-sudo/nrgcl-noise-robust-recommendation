@@ -1,0 +1,39 @@
+% Case-study scenario diagram (video-on-demand platform). Drawn in TikZ by the authors.
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, fill=white, align=center, inner sep=3pt, minimum height=0.95cm},
+  src/.style={box, text width=2.3cm, dashed},
+  proc/.style={box, text width=2.55cm, fill=gray!12},
+  dec/.style={draw, diamond, aspect=2.1, align=center, inner sep=1pt, font=\scriptsize, fill=white},
+  kpi/.style={box, text width=2.4cm},
+  arr/.style={-{Stealth[length=1.8mm]}, semithick},
+  lab/.style={font=\scriptsize, fill=white, inner sep=1pt}
+]
+% sources of feedback
+\node[src] (logs) {Watch and click logs\\ (implicit feedback)};
+\node[src, below=0.3cm of logs] (noise) {False positives:\\ autoplay, mis-taps,\\ shared accounts, bots};
+% process
+\node[proc, right=0.8cm of logs, yshift=-0.65cm] (audit) {\textbf{Step 1} Noise audit:\\ estimate share $\hat r$\\ of false plays};
+\node[dec, right=0.55cm of audit] (rule) {$\hat r \geq$\\ \RULER{}?};
+\node[proc, above right=0.15cm and 0.55cm of rule] (nr) {\textbf{Step 2a} NRGCL if\\ long-tail reach counts,\\ else LightGCN};
+\node[proc, below right=0.15cm and 0.55cm of rule] (as) {\textbf{Step 2b} AsGCL or\\ NRGCL (by cost)};
+\node[proc, right=3.55cm of rule] (eval) {\textbf{Step 3} Offline check:\\ Recall@20, cold users,\\ long-tail share};
+\node[proc, below=0.5cm of eval] (ab) {\textbf{Step 4} A/B test on\\ 10\% of traffic};
+% KPIs
+\node[kpi, right=0.6cm of eval] (k1) {KPI: titles started\\ from the top-20 row};
+\node[kpi, below=0.25cm of k1] (k2) {KPI: new-subscriber\\ engagement (cold users)};
+\node[kpi, below=0.25cm of k2] (k3) {KPI: catalogue reach\\ (long-tail plays)};
+% arrows
+\draw[arr] (logs.east) -- ++(0.35,0) |- (audit.west);
+\draw[arr] (noise.east) -- ++(0.35,0) |- (audit.west);
+\draw[arr] (audit) -- (rule);
+\draw[arr] (rule.north) |- node[lab, pos=0.75, above]{yes} (nr.west);
+\draw[arr] (rule.south) |- node[lab, pos=0.75, below]{no} (as.west);
+\draw[arr] (nr.east) -| ([xshift=-0.3cm]eval.north west) -- ([xshift=0cm]eval.north west);
+\draw[arr] (as.east) -| ([xshift=-0.3cm]eval.south west) -- (eval.south west);
+\draw[arr] (eval) -- (ab);
+\draw[arr] (eval.east) -- (k1.west);
+\draw[arr] (ab.east) -- ++(0.25,0) |- (k2.west);
+\draw[arr] (ab.east) -- ++(0.25,0) |- (k3.west);
+\draw[arr, dashed] (ab.south) -- ++(0,-0.35) -| node[lab, pos=0.25, below]{monthly re-audit of $\hat r$} (audit.south);
+\end{tikzpicture}

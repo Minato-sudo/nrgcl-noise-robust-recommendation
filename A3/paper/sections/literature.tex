@@ -1,0 +1,62 @@
+\section{Literature Review and Hypotheses Development}\label{sec:lit}
+
+The review follows three themes: how contrastive views are built, how GCL models cope with noisy feedback, and whether gains reach cold users and long-tail items at a reasonable cost. Each theme ends with the hypothesis it motivates.
+
+\subsection{Contrastive Views for Graph Recommendation}
+SGL \cite{wu2021sgl} was the first widely used GCL recommender. It builds two views by dropping nodes or edges and pulls the two embeddings of the same node together with the InfoNCE loss \cite{oord2018cpc}. Yu et al. \cite{yu2022simgcl} then showed that what helps is not the graph perturbation but the more uniform spread of embeddings that the contrastive loss produces \cite{wang2020alignment}, which small random noise on the embeddings also achieves. XSimGCL \cite{yu2024xsimgcl} went one step further and contrasts the final embedding with an intermediate layer of the same noisy pass, so one forward pass replaces three. Other work replaced random views with neighbourhood prototypes \cite{lin2022ncl}, hypergraphs \cite{xia2022hccf}, a truncated SVD of the graph \cite{cai2023lightgcl,sun2026rsgcl}, learnable generators \cite{jiang2023adagcl} or local similarity \cite{zhou2025glscl}. A parallel line removes augmentation altogether and contrasts signals that already exist in the graph, such as neighbouring layers \cite{xu2025nlgcl} or batch and feature statistics \cite{zhang2024recdcl}. Two recent surveys \cite{yi2026viewsurvey,jing2023clsurvey} note that view construction is still mostly heuristic.
+
+AsGCL \cite{li2025asgcl} belongs to the single-pass XSimGCL family and adds a node attention gate. DAPEW \cite{zhu2025dapew} adds degree-aware propagation and an entropy-weighted contrastive loss to a GCL recommender. Since both claim gains from small changes to an existing contrastive design, we expect that a well-chosen addition to AsGCL can still raise accuracy on clean data:
+
+\Hyp{1}: \textit{On clean data, NRGCL achieves a higher Recall@20 than the base AsGCL model.}
+
+\subsection{Robustness to Noisy Implicit Feedback}
+Implicit feedback contains false positives. Wang et al. \cite{wang2021tce} observed that such interactions have large losses early in training and proposed to drop them adaptively, an idea we test as an alternative specification. SGDL \cite{gao2022sgdl} and KRDN \cite{zhu2023krdn} learn which interactions to trust, and Ye et al. \cite{ye2023robustgcf} combine structure denoising with embedding perturbation. Within GCL, RoGCL \cite{li2026rogcl} reports that its model keeps over 90\% of its accuracy when 25\% noise is injected, and RVGCL \cite{li2026rvgcl} uses variational inference to produce harder perturbations. Wang et al. \cite{wang2026backfires} go further and show that the smoothing effect of GCL can make a recommender easier to poison. These studies suggest that a GCL model without any denoising, such as AsGCL, should lose more accuracy as noise grows than a model that filters noisy edges:
+
+\Hyp{2}: \textit{The Recall@20 advantage of NRGCL over AsGCL grows as the share of injected noisy interactions increases.}
+
+\subsection{Sparsity, Long Tail and Cost}
+Most GCL papers motivate their method with sparsity and popularity bias \cite{wu2021sgl,yu2022simgcl,zhou2023apda}, but many report only global metrics. RoGCL \cite{li2026rogcl} is one of the few recent studies that reports a separate gain for sparse user groups (37.7\%). Noise is likely to hurt cold users most, because a few fake interactions form a large share of their short history, so we expect the denoising components to matter most for them:
+
+\Hyp{3}: \textit{NRGCL improves Recall@20 for the least active third of users relative to AsGCL.}
+
+Our extension adds two components with different roles, and a defensible extension should show that each of them carries weight:
+
+\Hyp{4}: \textit{Removing either component, C1 or C2, lowers the Recall@20 of NRGCL under 30\% noise.}
+
+Finally, cost matters for practitioners. AsGCL's gate holds two dense matrices whose size grows with the number of nodes $N$, while C1 uses $D+2$ weights:
+
+\Hyp{5}: \textit{NRGCL uses fewer trainable parameters than AsGCL and needs no more training time to reach its best epoch.}
+
+\subsection{Gap-Based Comparison}
+Table~\ref{tab:gap} compares fifteen recent studies, including the base paper, by method, data, findings and the gap they leave. The last row places our study.
+
+\begin{table*}[!t]
+\caption{Gap-based comparison of recent graph contrastive recommendation studies (2021 to 2026)}\label{tab:gap}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}\begin{tabularx}{\textwidth}{@{}p{1.55cm}p{0.55cm}p{3.1cm}p{1.6cm}p{3.0cm}X@{}}
+\toprule
+Ref. & Year & Theory / method & Context & Data & Key findings and limitation (gap) \\
+\midrule
+SGL \cite{wu2021sgl} & 2021 & Node/edge dropout views, InfoNCE & General CF & Yelp2018, Amazon-Book, iFashion & Gains on long tail; random structure changes can distort semantics, two extra views (G1, G4) \\
+SimGCL \cite{yu2022simgcl} & 2022 & Uniform embedding noise & General CF & Douban-Book, Yelp2018, Amazon-Book & Uniformity drives the gain; noise size $\epsilon$ is sensitive, no noisy-data test (G1) \\
+NCL \cite{lin2022ncl} & 2022 & Structural and prototype neighbours & General CF & ML-1M, Yelp, Gowalla, Amazon, iFashion & Better on sparse data; clustering step adds cost, clean data only (G1) \\
+LightGCL \cite{cai2023lightgcl} & 2023 & SVD global view & General CF & Yelp, Gowalla, ML-10M, Amazon-Book, Tmall & Robust to sparsity and popularity; low-rank view loses detail (G2) \\
+AdaGCL \cite{jiang2023adagcl} & 2023 & Learnable generator and denoising views & General CF & Last.FM, Yelp, BeerAdvocate & Adaptive views beat random ones; two extra trainable view models (G3) \\
+XSimGCL \cite{yu2024xsimgcl} & 2024 & Single-pass cross-layer noisy contrast & General CF & Public CF benchmarks & Fast and accurate; behaviour under false interactions not studied (G1) \\
+NLGCL \cite{xu2025nlgcl} & 2025 & Augmentation-free neighbour layers & General CF & Yelp, Pinterest, QB-Video, Alibaba & Accurate and fast; accuracy and efficiency only, no noise test (G1) \\
+\textbf{AsGCL} \cite{li2025asgcl} (base) & 2025 & Node attention gate $+$ cross-layer noisy contrast & General CF & ML-1M, Gowalla, Yelp2018, Amazon-Books & R@20 0.2872 (ML-1M), 0.2197 (Gowalla); point estimates without seed variance, no subgroup or noise test, gate grows with $N$ (G1 to G4) \\
+DAPEW \cite{zhu2025dapew} & 2025 & Degree-aware propagation, entropy-weighted CL & General CF & Four real-world datasets & R@40 up to 25.88\%; robustness argued through degree and hard negatives, not an injected-noise protocol (G1) \\
+GLSCL \cite{zhou2025glscl} & 2025 & Local similarity positives $+$ perturbation & General CF & Douban-Book, Yelp, Amazon-Book & 3.2\% to 3.6\% average gain; extra similarity search, clean data only (G1, G3) \\
+AIARec \cite{liu2025aiarec} & 2025 & Intent-aware adaptive augmentation & General CF & Yelp, Amazon-Book & Beats 16 baselines; complex intent modules, no noise test (G1, G3) \\
+RVGCL \cite{li2026rvgcl} & 2026 & Variational inference for adversarial noise & Robust CF & Five benchmarks & Robust to noise and sparsity; generative module adds cost (G3) \\
+RoGCL \cite{li2026rogcl} & 2026 & VGAE and SVD views, information bottleneck & Robust CF & Last.FM, Yelp, BeerAdvocate & Over 90\% accuracy kept at 25\% noise; one noise level, heavy generators (G3, G4) \\
+RS-GCL \cite{sun2026rsgcl} & 2026 & Randomized SVD views, layer coefficients & General CF & Multiple benchmarks & Robust to sparsity and popularity bias; false interactions not tested (G1) \\
+Backfires \cite{wang2026backfires} & 2026 & Spectral analysis of GCL, defense & Poisoning attacks & Public CF benchmarks & GCL can raise vulnerability to targeted poisoning; random false feedback not covered (G1) \\
+\midrule
+\textbf{Proposed} & 2026 & AsGCL $+$ degree-aware gate $+$ similarity-guided edge pruning & Noisy implicit feedback & ML-1M, Gowalla, 0 to 50\% noise, 3 seeds & \textbf{Gaps addressed: G1, G2, G3, G4} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+The table points to four gaps. \textbf{G1}: noise-augmented GCL models, and AsGCL in particular, have not been tested under injected false interactions. \textbf{G2}: claims about popularity bias and sparsity are rarely backed by results for cold users and long-tail items. \textbf{G3}: robustness is usually bought with heavy extra modules, and the AsGCL gate itself grows with the size of the graph. \textbf{G4}: most results are point estimates without seed variance, and significance tests, where present, compare only against the strongest baseline. Our study addresses all four.

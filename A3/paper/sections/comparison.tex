@@ -1,0 +1,23 @@
+\section{Base versus Extended Model}\label{sec:compare}
+
+Table~\ref{tab:basevsext} puts the two models side by side. NRGCL keeps everything that defines AsGCL (backbone, noise, contrast and loss weights) and changes only the two components, so any difference in results can be traced to them.
+
+\begin{table}[!t]
+\caption{Side-by-side comparison of the base and extended models}\label{tab:basevsext}
+\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}p{1.55cm}XX@{}}
+\toprule
+Aspect & AsGCL (base) \cite{li2025asgcl} & NRGCL (ours) \\
+\midrule
+Backbone & LightGCN, $L=3$, $D=64$ & Same \\
+Contrastive view & Uniform noise between layers, final vs. layer 1 & Same \\
+Node gate & Pooled descriptor, two dense layers, $\approx 2Nh$ weights & Degree-aware, $D+2$ weights (C1) \\
+Ranking loss & BPR on all triples & Same (truncated BPR tested, not kept) \\
+Propagation graph & Fixed training graph & Least similar edges pruned each epoch (C2) \\
+Logic & More uniform embeddings reduce popularity bias & Same, plus: do not pass messages over likely false interactions \\
+Evaluation in source & Clean data, point estimates (five reruns for one $p$-value), global R@20 and N@20 & Clean and 10/30/50\% noise, 3 seeds, user groups, long tail, cost, tests \\
+Extra cost & None beyond gate & One similarity pass and graph rebuild per epoch \\
+\bottomrule
+\end{tabularx}
+\end{table}

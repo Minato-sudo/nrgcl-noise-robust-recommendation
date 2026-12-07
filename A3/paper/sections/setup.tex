@@ -1,0 +1,27 @@
+\section{Data and Analysis Setup}\label{sec:setup}
+
+\subsection{Sample Profile and Data Screening}
+Table~\ref{tab:data} profiles the two samples. For MovieLens-1M we screened the raw file as follows: duplicate (user, item) pairs do not occur; there are no missing values in the user, item and rating fields; ratings below 3 were treated as non-positive; and 6 users (44 interactions) with fewer than 10 positives were removed so that every test user has at least one validation and one test item. Heavy users and blockbuster items are part of the phenomenon rather than outliers, so we kept them and report results by activity group. Normality is not assumed anywhere: per-user metrics are bounded and skewed, so we use rank-based tests and the bootstrap.
+
+\begin{table}[!t]
+\caption{Sample profile (after screening)}\label{tab:data}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrcr@{}}
+\toprule
+Dataset & Users & Items & Interactions & Train/Val/Test & Sparsity \\
+\midrule
+\tabinput{tables/datasets.tex}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Software, Estimation Settings and Criteria}
+All models were implemented by us in Python 3.12.3 with PyTorch 2.11.0 (CUDA 13.0) \cite{paszke2019pytorch}, NumPy 2.4.4, SciPy 1.17.1 and pandas 3.0.6, and plots were drawn with Matplotlib 3.10.8. A script-based setup was chosen over a menu-driven tool so that every number in this paper can be regenerated from the submitted code. Training ran on one NVIDIA RTX 5050 laptop GPU (8 GB). Table~\ref{tab:config} in the Appendix lists the analysis configuration. Shared hyper-parameters follow the base paper ($D=64$, $L=3$, learning rate $10^{-3}$, batch 4{,}096) \cite{li2025asgcl}; Adam \cite{kingma2015adam} was the optimiser. The base paper does not report $\epsilon$ or $\tau$, so we used the XSimGCL defaults ($\epsilon=0.1$, $\tau=0.2$) \cite{yu2024xsimgcl}. The base paper also did not release code; the gate width $h$ is not stated, and a ratio-based width would give the gate more weights than the embedding table on Gowalla, so we fixed $h=64$.
+
+The contrastive weight $\lambda$ was chosen separately for AsGCL and NRGCL from $\{0.01, 0.05, 0.2\}$ on the MovieLens-1M validation set (Table~\ref{tab:tuning} in the Appendix) and then transferred unchanged to Gowalla. This gives both models the same tuning budget and also tests whether the choice transfers. SGL and SimGCL used the $\lambda$ selected for AsGCL; LightGCL collapsed with it and used $\lambda=0.01$ (Section~\ref{sec:results}). Every contrastive model was trained for a fixed budget of 120 epochs on MovieLens-1M and 100 epochs on Gowalla, and the epoch with the best validation Recall@20 (checked every 2 and 5 epochs) was tested once. We first used patience-based early stopping, but pilot runs showed that the XSimGCL-type models reach an early plateau, drop sharply and then climb well above the plateau (Fig.~\ref{fig:curves}); a patience rule stops them at the plateau and under-states their accuracy, most of all under noise. LightGCN, which has no such drop, used early stopping with a patience of 10 evaluations and up to 400 epochs.
+
+\subsection{Sample Size and Statistical Inference}
+Our unit of analysis is the test user. A paired Wilcoxon test with 6{,}033 users has power above 0.99 to detect a standardised effect of $d_z=0.1$ at $\alpha=0.05$ (normal approximation, $n\geq(z_{0.975}+z_{0.99})^2/d_z^2\approx 1{,}838$), so the samples are large enough for small effects. Because thousands of users make tiny differences significant, we also report the bootstrap 95\% interval of the mean per-user difference \cite{efron1994bootstrap} and the rank-biserial correlation $r_{rb}$ as an effect size. The seed-to-seed standard deviation is our measure of reliability, playing the role that Cronbach's $\alpha$ plays in survey studies. Survey-specific checks (AVE, HTMT, common method bias) do not apply to behavioural log data.

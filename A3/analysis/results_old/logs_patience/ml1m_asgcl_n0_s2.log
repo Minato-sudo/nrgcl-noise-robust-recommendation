@@ -1,0 +1,18 @@
+/home/minato/Documents/Business_Research_Project/A3/analysis/src/models.py:31: UserWarning: Sparse invariant checks are implicitly disabled. Memory errors (e.g. SEGFAULT) will occur when operating on a sparse tensor which violates the invariants, but checks incur performance overhead. To silence this warning, explicitly opt in or out. See `torch.sparse.check_sparse_tensor_invariants.__doc__` for guidance.  (Triggered internally at /pytorch/aten/src/ATen/Context.cpp:760.)
+  t = torch.sparse_coo_tensor(idx, val, coo.shape).coalesce().to(device)
+/home/minato/Documents/Business_Research_Project/A3/analysis/src/models.py:32: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /pytorch/aten/src/ATen/SparseCsrTensorImpl.cpp:49.)
+  return t.to_sparse_csr() if csr else t
+[asgcl_n0_s2] ep   1 loss 125.84 val R@20 0.2174 (3.81s/ep)
+[asgcl_n0_s2] ep   2 loss 123.92 val R@20 0.2263 (3.63s/ep)
+[asgcl_n0_s2] ep   3 loss 123.33 val R@20 0.2376 (3.56s/ep)
+[asgcl_n0_s2] ep   4 loss 122.78 val R@20 0.2059 (3.48s/ep)
+[asgcl_n0_s2] ep   5 loss 89.24 val R@20 0.1245 (3.41s/ep)
+[asgcl_n0_s2] ep   6 loss 77.98 val R@20 0.1390 (3.35s/ep)
+[asgcl_n0_s2] ep   7 loss 72.49 val R@20 0.1505 (3.29s/ep)
+[asgcl_n0_s2] ep   8 loss 68.88 val R@20 0.1601 (3.24s/ep)
+[asgcl_n0_s2] ep   9 loss 66.07 val R@20 0.1675 (3.21s/ep)
+[asgcl_n0_s2] ep  10 loss 64.19 val R@20 0.1735 (3.19s/ep)
+[asgcl_n0_s2] ep  11 loss 62.65 val R@20 0.1775 (3.17s/ep)
+[asgcl_n0_s2] ep  12 loss 61.37 val R@20 0.1818 (3.15s/ep)
+[asgcl_n0_s2] ep  13 loss 60.48 val R@20 0.1838 (3.15s/ep)
+[asgcl_n0_s2] TEST R@20 0.2557 N@20 0.2383 best_ep 3 time 41s
